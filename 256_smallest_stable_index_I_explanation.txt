@@ -1,0 +1,115 @@
+===================================================================
+LEETCODE 3903: SMALLEST STABLE INDEX I
+===================================================================
+
+[PROBLEM DESCRIPTION]
+You are given an integer array `nums` of length `n` and an integer `k`.
+For each index `i`, define its **instability score** as:
+$$\text{instability}(i) = \max(\text{nums}[0 \dots i]) - \min(\text{nums}[i \dots n - 1])$$
+
+- An index `i` is called **stable** if its instability score is less than or equal to `k`.
+- Return the **smallest stable index**. If no such index exists, return `-1`.
+
+Constraints & Notes:
+- `1 <= nums.length <= 100`
+- `0 <= nums[i] <= 10^9`
+- `0 <= k <= 10^9`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Suffix Min Array Precomputation and Prefix Max Tracking** is **100% optimal, remarkably clean, and breathtakingly efficient!**
+
+1. PREFIX MAX & SUFFIX MIN PRECOMPUTATION:
+   - For any index `i`, we need two components: the maximum element from the left up to `i`, and the minimum element from the right starting at `i`.
+   - By precalculating a `suffixMin` array where `suffixMin[i]` stores the minimum element in `nums[i ... n-1]`, we can inspect any suffix in $O(1)$ time.
+   - Simultaneously maintaining a running `prefixMax` as we iterate from left to right allows us to evaluate the instability score for every index in $O(1)$ time per step.
+
+2. GREEDY EARLIEST STOPPING:
+   - Since we iterate indices from `0` up to `n - 1` sequentially, the very first index that satisfies `prefixMax - suffixMin[i] <= k` is guaranteed to be the **smallest stable index**, allowing us to return immediately.
+
+3. EFFICIENCY:
+   - Time Complexity: $O(N)$ due to a single-pass suffix precomputation and a single linear scan.
+   - Space Complexity: $O(N)$ auxiliary space to store the `suffixMin` array.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: nums = [5, 0, 1, 4], k = 3 (n = 4)
+
+1. Precompute `suffixMin`:
+   - `suffixMin[3] = 4`
+   - `suffixMin[2] = min(1, 4) = 1`
+   - `suffixMin[1] = min(0, 1) = 0`
+   - `suffixMin[0] = min(5, 0) = 0`
+   - `suffixMin = [0, 0, 1, 4]`
+
+2. Linear Scan with `prefixMax`:
+   - `i = 0`: `prefixMax = 5`. Score = `5 - suffixMin[0] = 5 - 0 = 5`. `5 <= 3` (False).
+   - `i = 1`: `prefixMax = max(5, 0) = 5`. Score = `5 - suffixMin[1] = 5 - 0 = 5`. `5 <= 3` (False).
+   - `i = 2`: `prefixMax = max(5, 1) = 5`. Score = `5 - suffixMin[2] = 5 - 1 = 4`. `4 <= 3` (False).
+   - `i = 3`: `prefixMax = max(5, 4) = 5`. Score = `5 - suffixMin[3] = 5 - 4 = 1`. `1 <= 3` (True). Returns `3`.
+
+Final Output: `3`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Suffix Min + Prefix Max)
+#include <vector>
+#include <algorithm>
+
+class Solution {
+public:
+    int firstStableIndex(std::vector<int>& nums, int k) {
+        int n = nums.size();
+        std::vector<int> suffixMin(n);
+        suffixMin[n - 1] = nums[n - 1];
+        
+        for (int i = n - 2; i >= 0; --i) {
+            suffixMin[i] = std::min(nums[i], suffixMin[i + 1]);
+        }
+        
+        int prefixMax = 0;
+        for (int i = 0; i < n; ++i) {
+            prefixMax = std::max(prefixMax, nums[i]);
+            if (prefixMax - suffixMin[i] <= k) {
+                return i;
+            }
+        }
+        
+        return -1;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def firstStableIndex(self, nums: list[int], k: int) -> int:
+        n = len(nums)
+        suffix_min = [0] * n
+        suffix_min[-1] = nums[-1]
+        
+        for i in range(n - 2, -1, -1):
+            suffix_min[i] = min(nums[i], suffix_min[i + 1])
+            
+        prefix_max = 0
+        for i in range(n):
+            prefix_max = max(prefix_max, nums[i])
+            if prefix_max - suffix_min[i] <= k:
+                return i
+                
+        return -1
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `nums`. Requires one backward pass to build `suffixMin` and one forward pass to check stability scores.
+
+- Space Complexity: O(N) Auxiliary Space
+  - Space required to store the `suffixMin` array scaling linearly with input size `N`.
+===================================================================

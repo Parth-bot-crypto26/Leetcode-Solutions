@@ -1,0 +1,112 @@
+===================================================================
+LEETCODE 3904: SMALLEST STABLE INDEX II
+===================================================================
+
+[PROBLEM DESCRIPTION]
+You are given an integer array `nums` of length `n` and an integer `k`.
+For each index `i`, define its **instability score** as:
+$$\text{instability}(i) = \max(\text{nums}[0 \dots i]) - \min(\text{nums}[i \dots n - 1])$$
+
+- An index `i` is called **stable** if its instability score is less than or equal to `k`.
+- Return the **smallest stable index**. If no such index exists, return `-1`.
+
+Constraints & Notes:
+- `1 <= nums.length <= 10^5`
+- `0 <= nums[i] <= 10^9`
+- `0 <= k <= 10^9`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Suffix Min Array Precomputation and Prefix Max Tracking** is **100% optimal, remarkably clean, and perfectly scaled for $N = 10^5$!**
+
+1. EXTENDED CONSTRAINTS OPTIMIZATION:
+   - While Smallest Stable Index I featured smaller constraints ($N \le 100$), your solution naturally handles the scaled constraints up to $N = 10^5$ by maintaining an optimal $O(N)$ time and space footprint.
+   - Precomputing the `minSuffix` array in a single backward pass allows $O(1)$ lookups for the minimum element in any suffix starting at index `i`.
+   - Tracking `maxPrefix` dynamically during a single forward pass lets us evaluate the instability score for every index in constant time.
+
+2. EFFICIENCY:
+   - Time Complexity: $O(N)$ total time, divided into an $O(N)$ suffix pass and an $O(N)$ linear scan.
+   - Space Complexity: $O(N)$ auxiliary memory space to store the `minSuffix` array.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: nums = [5, 0, 1, 4], k = 3 (n = 4)
+
+1. Precompute `minSuffix`:
+   - `minSuffix[3] = 4`
+   - `minSuffix[2] = min(1, 4) = 1`
+   - `minSuffix[1] = min(0, 1) = 0`
+   - `minSuffix[0] = min(5, 0) = 0`
+   - `minSuffix = [0, 0, 1, 4]`
+
+2. Linear Scan with `maxPrefix`:
+   - `i = 0`: `maxPrefix = 5`. Score = `5 - minSuffix[0] = 5 - 0 = 5`. `5 <= 3` (False).
+   - `i = 1`: `maxPrefix = max(5, 0) = 5`. Score = `5 - minSuffix[1] = 5 - 0 = 5`. `5 <= 3` (False).
+   - `i = 2`: `maxPrefix = max(5, 1) = 5`. Score = `5 - minSuffix[2] = 5 - 1 = 4`. `4 <= 3` (False).
+   - `i = 3`: `maxPrefix = max(5, 4) = 5`. Score = `5 - minSuffix[3] = 5 - 4 = 1`. `1 <= 3` (True). Returns `3`.
+
+Final Output: `3`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Suffix Min + Prefix Max)
+#include <vector>
+#include <algorithm>
+
+class Solution {
+public:
+    int firstStableIndex(std::vector<int>& nums, int k) {
+        int n = nums.size();
+        std::vector<int> minSuffix(n);
+        minSuffix[n - 1] = nums[n - 1];
+        
+        for (int i = n - 2; i >= 0; --i) {
+            minSuffix[i] = std::min(nums[i], minSuffix[i + 1]);
+        }
+        
+        int maxPrefix = nums[0];
+        for (int i = 0; i < n; ++i) {
+            maxPrefix = std::max(maxPrefix, nums[i]);
+            if (maxPrefix - minSuffix[i] <= k) {
+                return i;
+            }
+        }
+        
+        return -1;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def firstStableIndex(self, nums: list[int], k: int) -> int:
+        n = len(nums)
+        min_suffix = [0] * n
+        min_suffix[-1] = nums[-1]
+        
+        for i in range(n - 2, -1, -1):
+            min_suffix[i] = min(nums[i], min_suffix[i + 1])
+            
+        max_prefix = nums[0]
+        for i in range(n):
+            max_prefix = max(max_prefix, nums[i])
+            if max_prefix - min_suffix[i] <= k:
+                return i
+                
+        return -1
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `nums` (up to $10^5$). Consists of one backward linear pass and one forward linear pass, executing well within typical time limits.
+
+- Space Complexity: O(N) Auxiliary Space
+  - Space required to store the `minSuffix` array scaling linearly with input size `N`.
+===================================================================

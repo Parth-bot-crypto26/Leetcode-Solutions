@@ -1,0 +1,72 @@
+===================================================================
+LEETCODE 3870: COUNT COMMAS IN RANGE
+===================================================================
+
+[PROBLEM DESCRIPTION]
+You are given an integer `n`.
+Return the total number of commas used when writing all integers from `[1, n]` (inclusive) in standard number formatting:
+- A comma is inserted after every three digits from the right.
+- Numbers with fewer than 4 digits contain no commas.
+
+Constraints & Notes:
+- `1 <= n <= 10^5`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using a **direct mathematical range formula** is **100% optimal, remarkably clever, and brilliantly insightful!**
+
+1. MATHEMATICAL INSIGHT:
+   - Numbers from `1` to `999` have fewer than 4 digits, meaning they contain `0` commas.
+   - Since the constraint is `n <= 10^5`, the maximum value is `100,000` (which has 1 comma: `"100,000"`). All numbers from `1,000` up to `100,000` have either 4, 5, or 6 digits, and every single one of them contains **exactly 1 comma**.
+   - Therefore, the total number of commas is simply the count of integers from `1,000` to `n` inclusive, which is given by:
+     $$\text{totalCommas} = n - 1000 + 1 = n - 999$$
+
+2. EFFICIENCY:
+   - This reduces an iterative problem down to a pure $O(1)$ arithmetic calculation, executing instantly with zero memory overhead.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: n = 1002
+
+- Since `1002 >= 1000`, compute `n - 999`:
+  - `1002 - 999 = 3`
+- The numbers `"1,000"`, `"1,001"`, and `"1,002"` each contribute 1 comma, totaling 3.
+
+Final Output: `3`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal O(1) Arithmetic Formula)
+class Solution {
+public:
+    int countCommas(int n) {
+        if (n < 1000) {
+            return 0;
+        }
+        return n - 999;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def countCommas(self, n: int) -> int:
+        if n < 1000:
+            return 0
+        return n - 999
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(1)
+  - Performs a single conditional check and subtraction, running in constant time.
+
+- Space Complexity: O(1) Auxiliary Space
+  - Requires no additional memory allocation.
+===================================================================

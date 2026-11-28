@@ -1,0 +1,143 @@
+===================================================================
+LEETCODE 2265: COUNT NODES EQUAL TO AVERAGE OF SUBTREE
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given the `root` of a binary tree, return the number of nodes where the value of the 
+node is equal to the average of the values in its subtree.
+- The average of `n` elements is the sum of the `n` elements divided by `n` and rounded down to the nearest integer.
+- A subtree of a node consists of the node itself and all of its descendants.
+
+Constraints & Notes:
+- The number of nodes in the tree is in the range `[1, 1000]`.
+- `0 <= Node.val <= 1000`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Post-Order DFS Traversal with a Pair Return Type** is **100% optimal, remarkably elegant, and textbook-perfect!**
+
+1. POST-ORDER BOTTOM-UP AGGREGATION:
+   - To compute the subtree sum and count for every node without redundant traversals, a post-order traversal is ideal.
+   - For each node, our helper function `dfs` recursively computes and returns a `std::pair<int, int>` representing `{subtree_sum, node_count}` for its left and right subtrees.
+   - Combining these with the current node's value (`node->val`) gives:
+     - `currentSum = node->val + left.first + right.first`
+     - `currentCount = 1 + left.second + right.second`
+   - Checking `node->val == currentSum / currentCount` directly validates the condition in $O(1)$ time per node.
+
+2. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is the number of nodes in the binary tree, since each node is visited exactly once during the post-order traversal.
+   - Space Complexity: $O(H)$ auxiliary space where `H` is the height of the tree, consumed by the recursive call stack (at most $O(N)$ in the worst-case skewed tree).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: root = [4, 8, 5, 0, 1, null, 6]
+
+- Leaf nodes (`0`, `1`, `6`):
+  - Node `0`: returns `{0, 1}`. Average = $0 / 1 = 0 == 0$ (Match! `count` increments to 1).
+  - Node `1`: returns `{1, 1}`. Average = $1 / 1 = 1 == 1$ (Match! `count` increments to 2).
+  - Node `6`: returns `{6, 1}`. Average = $6 / 1 = 6 == 6$ (Match! `count` increments to 3).
+- Internal node `8`:
+  - Left child returns `{0, 1}`, right child returns `{1, 1}`.
+  - `currentSum = 8 + 0 + 1 = 9`, `currentCount = 1 + 1 + 1 = 3`.
+  - Average = $9 / 3 = 3 \neq 8$ (No match). Returns `{9, 3}`.
+- Internal node `5`:
+  - Right child returns `{6, 1}`.
+  - `currentSum = 5 + 0 + 6 = 11`, `currentCount = 1 + 0 + 1 = 2`.
+  - Average = $11 / 2 = 5 == 5$ (Match! `count` increments to 4). Returns `{11, 2}`.
+- Root node `4`:
+  - Left child returns `{9, 3}`, right child returns `{11, 2}`.
+  - `currentSum = 4 + 9 + 11 = 24`, `currentCount = 1 + 3 + 2 = 6`.
+  - Average = $24 / 6 = 4 == 4$ (Match! `count` increments to 5). Returns `{24, 6}`.
+
+Final Output: `5`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Post-Order DFS)
+#include <utility>
+
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+private:
+    int count = 0;
+
+    std::pair<int, int> dfs(TreeNode* node) {
+        if (!node) {
+            return {0, 0};
+        }
+
+        auto left = dfs(node->left);
+        auto right = dfs(node->right);
+
+        int currentSum = node->val + left.first + right.first;
+        int currentCount = 1 + left.second + right.second;
+
+        if (node->val == currentSum / currentCount) {
+            count++;
+        }
+
+        return {currentSum, currentCount};
+    }
+
+public:
+    int averageOfSubtree(TreeNode* root) {
+        dfs(root);
+        return count;
+    }
+};
+
+
+# Equivalent Python Solution
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def averageOfSubtree(self, root: Optional[TreeNode]) -> int:
+        self.count = 0
+        
+        def dfs(node: Optional[TreeNode]) -> tuple[int, int]:
+            if not node:
+                return (0, 0)
+                
+            left_sum, left_count = dfs(node.left)
+            right_sum, right_count = dfs(node.right)
+            
+            current_sum = node.val + left_sum + right_sum
+            current_count = 1 + left_count + right_count
+            
+            if node.val == current_sum // current_count:
+                self.count += 1
+                
+            return (current_sum, current_count)
+            
+        dfs(root)
+        return self.count
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the total number of nodes in the binary tree. Each node is visited exactly once.
+
+- Space Complexity: O(H) Auxiliary Space
+  - Where `H` is the height of the binary tree, representing the maximum depth of the recursive call stack ($O(N)$ in the worst-case unbalanced tree, $O(\log N)$ for a balanced tree).
+===================================================================

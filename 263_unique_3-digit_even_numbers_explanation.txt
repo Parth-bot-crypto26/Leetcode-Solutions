@@ -1,0 +1,126 @@
+===================================================================
+LEETCODE 3483: UNIQUE 3-DIGIT EVEN NUMBERS
+===================================================================
+
+[PROBLEM DESCRIPTION]
+You are given an array of digits called `digits`. Your task is to determine the 
+number of distinct three-digit even numbers that can be formed using these digits.
+- Each copy of a digit can only be used once per number.
+- There may not be leading zeros (the hundreds digit cannot be `0`).
+- The resulting number must be even (the units digit must be `0`, `2`, `4`, `6`, or `8`).
+
+Constraints & Notes:
+- `3 <= digits.length <= 10`
+- `0 <= digits[i] <= 9`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Digit Frequency Counting and Target Number Iteration** is **100% optimal, remarkably smart, and brilliantly concise!**
+
+1. REVERSE-THINKING DIGIT FREQUENCY VALIDATION:
+   - Instead of trying to permute or generate subsets of `digits` (which can get tricky with duplicate management), you iterate through all possible **3-digit even numbers** from `100` to `998` with a step of 2.
+   - For each candidate number, you extract its three digits (`d1`, `d2`, `d3`) and tally their required frequencies in a `need` array.
+   - You check in $O(1)$ time if the available `digits` frequency (`count`) satisfies the requirements (`need[i] <= count[i]` for all `0 <= i <= 9`).
+   - Since there are only 450 even 3-digit numbers in total (`(998 - 100) / 2 + 1 = 450`), this brute-force space inspection executes in instantaneous constant time!
+
+2. EFFICIENCY:
+   - Time Complexity: $O(1)$ since the number of candidates is strictly bounded by 450, and each check takes fixed time ($10$ operations for the frequency array).
+   - Space Complexity: $O(1)$ auxiliary space utilizing fixed-size frequency vectors of length 10.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: digits = [0, 2, 2]
+
+- Available frequency map: `count[0] = 1, count[2] = 2`, others `0`.
+- Iterating through even numbers from 100 to 998:
+  - Candidate `202`:
+    - `d1 = 2`, `d2 = 0`, `d3 = 2`.
+    - `need` counts: `need[2] = 2, need[0] = 1`.
+    - Checks against `count`: `need[2] (2) <= count[2] (2)` and `need[0] (1) <= count[0] (1)` $\to$ **Valid!** (`total` increments to 1).
+  - Candidate `220`:
+    - `d1 = 2`, `d2 = 2`, `d3 = 0`.
+    - `need` counts: `need[2] = 2, need[0] = 1`.
+    - Checks against `count` $\to$ **Valid!** (`total` increments to 2).
+
+Final Output: `2`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Candidate Iteration & Frequency Matching)
+#include <vector>
+
+class Solution {
+public:
+    int totalNumbers(std::vector<int>& digits) {
+        std::vector<int> count(10, 0);
+        for (int d : digits) {
+            count[d]++;
+        }
+
+        int total = 0;
+        for (int num = 100; num <= 998; num += 2) {
+            int d1 = num / 100;
+            int d2 = (num / 10) % 10;
+            int d3 = num % 10;
+
+            std::vector<int> need(10, 0);
+            need[d1]++;
+            need[d2]++;
+            need[d3]++;
+
+            bool possible = true;
+            for (int i = 0; i < 10; ++i) {
+                if (need[i] > count[i]) {
+                    possible = false;
+                    break;
+                }
+            }
+
+            if (possible) {
+                total++;
+            }
+        }
+
+        return total;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def totalNumbers(self, digits: list[int]) -> int:
+        count = [0] * 10
+        for d in digits:
+            count[d] += 1
+            
+        total = 0
+        for num in range(100, 999, 2):
+            d1 = num // 100
+            d2 = (num // 10) % 10
+            d3 = num % 10
+            
+            need = [0] * 10
+            need[d1] += 1
+            need[d2] += 1
+            need[d3] += 1
+            
+            if all(need[i] <= count[i] for i in range(10)):
+                total += 1
+                
+        return total
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(1)
+  - The loop runs a fixed 450 times (all 3-digit even numbers), doing constant 10-element frequency comparisons per iteration.
+
+- Space Complexity: O(1) Auxiliary Space
+  - Uses fixed-size frequency vectors of length 10, requiring constant memory overhead.
+===================================================================

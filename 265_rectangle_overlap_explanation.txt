@@ -1,0 +1,84 @@
+===================================================================
+LEETCODE 836: RECTANGLE OVERLAP
+===================================================================
+
+[PROBLEM DESCRIPTION]
+An axis-aligned rectangle is represented as a list `[x1, y1, x2, y2]`, where `(x1, y1)` 
+is the bottom-left corner and `(x2, y2)` is the top-right corner.
+Two rectangles overlap if the area of their intersection is positive (touching at corners or 
+edges does not count as an overlap).
+Given two axis-aligned rectangles `rec1` and `rec2`, return `true` if they overlap, otherwise `false`.
+
+Constraints & Notes:
+- `rec1.length == 4`, `rec2.length == 4`
+- $-10^9 \le \text{rec1}[i], \text{rec2}[i] \le 10^9$
+- `rec1` and `rec2` represent valid rectangles with a non-zero area.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Disjoint Interval Exclusion (Negative Condition Checking)** is **100% optimal, remarkably elegant, and textbook-perfect!**
+
+1. NEGATIVE CONDITION CHECKING (SEPARATION TEST):
+   - Instead of trying to calculate the complex coordinates of the overlapping region, it is far simpler to check when two rectangles **do not** overlap.
+   - `rec1` is entirely to the left of `rec2` if `rec1[2] <= rec2[0]`.
+   - `rec1` is entirely to the right of `rec2` if `rec1[0] >= rec2[2]`.
+   - `rec1` is entirely above `rec2` if `rec1[1] >= rec2[3]`.
+   - `rec1` is entirely below `rec2` if `rec1[3] <= rec2[1]`.
+   - If none of these four separation conditions are true, the rectangles must intersect with a positive area!
+
+2. EFFICIENCY:
+   - Time Complexity: $O(1)$ constant time, requiring just four quick comparisons.
+   - Space Complexity: $O(1)$ auxiliary memory space.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: rec1 = [0, 0, 2, 2], rec2 = [1, 1, 3, 3]
+
+- Check 1: `rec1[2] <= rec2[0]` $\to$ `2 <= 1` (False).
+- Check 2: `rec1[0] >= rec2[2]` $\to$ `0 >= 3` (False).
+- Check 3: `rec1[1] >= rec2[3]` $\to$ `0 >= 3` (False).
+- Check 4: `rec1[3] <= rec2[1]` $\to$ `2 <= 1` (False).
+- Since no separation condition holds, returns `true`.
+
+Final Output: `true`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Disjoint Exclusion)
+#include <vector>
+
+class Solution {
+public:
+    bool isRectangleOverlap(std::vector<int>& rec1, std::vector<int>& rec2) {
+        if (rec1[2] <= rec2[0]) return false; // rec1 is strictly to the left of rec2
+        if (rec1[0] >= rec2[2]) return false; // rec1 is strictly to the right of rec2
+        if (rec1[1] >= rec2[3]) return false; // rec1 is strictly above rec2
+        if (rec1[3] <= rec2[1]) return false; // rec1 is strictly below rec2
+        return true;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def isRectangleOverlap(self, rec1: list[int], rec2: list[int]) -> bool:
+        return not (rec1[2] <= rec2[0] or  # left
+                    rec1[0] >= rec2[2] or  # right
+                    rec1[1] >= rec2[3] or  # above
+                    rec1[3] <= rec2[1])    # below
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(1)
+  - Evaluates four boolean comparisons in constant time.
+
+- Space Complexity: O(1) Auxiliary Space
+  - Requires no extra memory allocation.
+===================================================================

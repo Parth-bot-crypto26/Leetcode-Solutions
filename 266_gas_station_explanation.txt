@@ -1,0 +1,112 @@
+===================================================================
+LEETCODE 134: GAS STATION
+===================================================================
+
+[PROBLEM DESCRIPTION]
+There are `n` gas stations along a circular route, where the amount of gas at the 
+`i-th` station is `gas[i]`. It costs `cost[i]` of gas to travel from the `i-th` station 
+to its next `(i + 1)-th` station. You begin the journey with an empty tank at one of the stations.
+Return the starting gas station's index if you can travel around the circuit once in 
+the clockwise direction, otherwise return `-1`. If a solution exists, it is unique.
+
+Constraints & Notes:
+- `n == gas.length == cost.length`
+- `1 <= n <= 10^5`
+- `0 <= gas[i], cost[i] <= 10^4`
+- The input guarantees a unique solution when one exists.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Greedy Single-Pass Tracking** is **100% optimal, remarkably clean, and textbook-perfect!**
+
+1. GREEDY INVARIANT & FEASIBILITY:
+   - **Total Sum Check**: If the sum of all `gas` is less than the sum of all `cost`, completing the circuit is mathematically impossible, so we immediately return `-1`. Since a solution is guaranteed to exist otherwise, a valid starting station must exist.
+   - **Greedy Start Reset**: As we iterate through the stations, we accumulate the net gas balance `currGas += (gas[i] - cost[i])`. If at any point `currGas` drops below `0`, it means **no station from our current `start` up to index `i` can be a valid starting point** (because any starting point in between would accumulate even less gas by the time it reaches `i`). Thus, we can safely advance our candidate `start` to `i + 1` and reset `currGas = 0`.
+
+2. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is the number of stations, visiting each element in a single linear pass.
+   - Space Complexity: $O(1)$ auxiliary memory space, using only a few scalar variables.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: gas = [1, 2, 3, 4, 5], cost = [3, 4, 5, 1, 2]
+
+- Total gas = `15`, Total cost = `15`. (`15 >= 15` $\to$ feasible).
+- Iteration:
+  - `i = 0`: `gas[0] - cost[0] = 1 - 3 = -2`. `currGas` becomes `-2 < 0` $\to$ `start = 1`, `currGas = 0`.
+  - `i = 1`: `2 - 4 = -2`. `currGas` becomes `-2 < 0` $\to$ `start = 2`, `currGas = 0`.
+  - `i = 2`: `3 - 5 = -2`. `currGas` becomes `-2 < 0` $\to$ `start = 3`, `currGas = 0`.
+  - `i = 3`: `4 - 1 = 3`. `currGas = 3`.
+  - `i = 4`: `5 - 2 = 3`. `currGas = 6`.
+- Loop finishes. Returns `start = 3`.
+
+Final Output: `3`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Greedy Single-Pass)
+#include <vector>
+
+class Solution {
+public:
+    int canCompleteCircuit(std::vector<int>& gas, std::vector<int>& cost) {
+        int totalGas = 0, totalCost = 0;
+        int n = gas.size();
+        
+        for (int i = 0; i < n; ++i) {
+            totalGas += gas[i];
+            totalCost += cost[i];
+        }
+        
+        if (totalGas < totalCost) {
+            return -1;
+        }
+        
+        int start = 0;
+        int currGas = 0;
+        
+        for (int i = 0; i < n; ++i) {
+            currGas += (gas[i] - cost[i]);
+            if (currGas < 0) {
+                start = i + 1;
+                currGas = 0;
+            }
+        }
+        
+        return start;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def canCompleteCircuit(self, gas: list[int], cost: list[int]) -> int:
+        if sum(gas) < sum(cost):
+            return -1
+            
+        start = 0
+        curr_gas = 0
+        
+        for i in range(len(gas)):
+            curr_gas += gas[i] - cost[i]
+            if curr_gas < 0:
+                start = i + 1
+                curr_gas = 0
+                
+        return start
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the number of gas stations. The algorithm inspects the arrays in two quick linear scans.
+
+- Space Complexity: O(1) Auxiliary Space
+  - Requires constant extra memory space.
+===================================================================

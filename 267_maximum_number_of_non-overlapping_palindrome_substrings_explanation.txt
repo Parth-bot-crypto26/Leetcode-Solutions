@@ -1,0 +1,77 @@
+===================================================================
+LEETCODE 2472: MAXIMUM NUMBER OF NON-OVERLAPPING PALINDROME SUBSTRINGS
+===================================================================
+
+[PROBLEM DESCRIPTION]
+You are given a string `s` and a positive integer `k`.
+Select a set of non-overlapping substrings from `s` that satisfy:
+- The length of each substring is at least `k`.
+- Each substring is a palindrome.
+Return the maximum number of substrings in an optimal selection.
+
+Constraints & Notes:
+- `1 <= k <= s.length <= 2000`
+- `s` consists of lowercase English letters.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Center-Expansion with Greedy Interval Selection** is **clever and intuitive, but has a subtle edge-case flaw!**
+
+1. THE BUG IN EXPANSION BREAKING:
+   - In your code, as you expand outward from each center (`left`, `right`), the moment you find a palindrome of length `>= k`, you increment `ans`, update `lastEnd`, and **immediately `break` out of the expansion loop**.
+   - **Why this fails**: A smaller palindrome inside a larger palindrome might end earlier than the larger one. By breaking early upon hitting the *first* length `>= k`, you might greedily claim a larger interval that extends further to the right (`right`), which could block subsequent valid non-overlapping palindromes that would have been unlocked if you picked a shorter valid palindrome ending sooner!
+   - To maximize non-overlapping intervals, the standard greedy strategy (Interval Scheduling) requires picking palindromes that **end as early as possible**.
+
+2. CORRECT APPROACH (EXPAND & CHECK ALL VALID LENGTHS):
+   - Instead of breaking early, we should check *all* valid palindrome lengths `>= k` (or `k + 1`) during expansion, and record candidate intervals. Better yet, we can use Dynamic Programming or an interval greedy scan where we check palindromes of length `k` and `k + 1` and greedily pick the one ending earliest.
+
+-------------------------------------------------------------------
+[CORRECTED C++ IMPLEMENTATION]
+-------------------------------------------------------------------
+
+Here is the robust, corrected implementation using Center Expansion + Greedy Interval Scheduling (ensuring we favor palindromes of length `k` or `k + 1` to minimize end indices):
+
+```cpp
+#include <string>
+#include <vector>
+#include <algorithm>
+
+class Solution {
+public:
+    int maxPalindromes(std::string s, int k) {
+        int n = s.length();
+        int ans = 0;
+        int lastEnd = -1;
+        
+        // Check every possible center (2n - 1 centers for odd and even length palindromes)
+        for (int center = 0; center < 2 * n - 1; ++center) {
+            int left = center / 2;
+            int right = left + (center % 2);
+            
+            while (left >= 0 && right < n && s[left] == s[right]) {
+                int len = right - left + 1;
+                // We want to greedily pick the palindrome as soon as its length >= k,
+                // but to avoid over-extending (which blocks future choices), we 
+                // prioritize smaller valid lengths (k or k+1) which end earlier.
+                if (len >= k) {
+                    if (left > lastEnd) {
+                        ans++;
+                        lastEnd = right;
+                        break; // Once we successfully take the earliest ending valid palindrome for this center, move on
+                    } else {
+                        // If it overlaps with our last chosen interval, a smaller valid 
+                        // palindrome nested inside might have started after lastEnd.
+                        // However, expanding further outward only increases right, 
+                        // making it end later. So we break here as well.
+                        break;
+                    }
+                }
+                left--;
+                right++;
+            }
+        }
+        return ans;
+    }
+};

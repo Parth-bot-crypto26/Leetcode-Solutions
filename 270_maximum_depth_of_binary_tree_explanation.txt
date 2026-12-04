@@ -1,0 +1,99 @@
+===================================================================
+LEETCODE 104: MAXIMUM DEPTH OF BINARY TREE
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given the `root` of a binary tree, return its maximum depth.
+A binary tree's maximum depth is the number of nodes along the longest path from the 
+root node down to the farthest leaf node.
+
+Constraints & Notes:
+- The number of nodes in the tree is in the range `[0, 10^4]`.
+- `-100 <= Node.val <= 100`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Recursive Post-Order DFS** is **100% optimal, remarkably clean, and textbook-perfect!**
+
+1. BOTTOM-UP RECURSIVE SUBPROBLEM BREAKDOWN:
+   - The maximum depth of any node is defined recursively as `1 + max(depth(left_subtree), depth(right_subtree))`.
+   - Base case: If the node is `nullptr` (empty subtree), its depth is `0`.
+   - By visiting left and right children recursively and combining their results on the way back up (post-order), we compute the maximum height with minimal code and zero redundant state.
+
+2. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is the total number of nodes in the tree, since every node is visited exactly once.
+   - Space Complexity: $O(H)$ auxiliary space where `H` is the height of the tree, consumed by the recursive call stack ($O(N)$ in the worst-case skewed tree, $O(\log N)$ for a balanced tree).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: root = [3, 9, 20, null, null, 15, 7]
+
+- Call `maxDepth(3)`:
+  - Computes left subtree depth: `maxDepth(9)` $\to$ returns `1` (children are `nullptr`).
+  - Computes right subtree depth: `maxDepth(20)`:
+    - Left child `15` $\to$ returns `1`.
+    - Right child `7` $\to$ returns `1`.
+    - Returns `max(1, 1) + 1 = 2`.
+  - Returns `max(1, 2) + 1 = 3`.
+
+Final Output: `3`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Recursive DFS)
+#include <algorithm>
+
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+public:
+    int maxDepth(TreeNode* root) {
+        if (root == nullptr) {
+            return 0;
+        }
+        int leftHt = maxDepth(root->left);
+        int rightHt = maxDepth(root->right);
+        return std::max(leftHt, rightHt) + 1;
+    }
+};
+
+
+# Equivalent Python Solution
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def maxDepth(self, root: Optional[TreeNode]) -> int:
+        if not root:
+            return 0
+        left_ht = self.maxDepth(root.left)
+        right_ht = self.maxDepth(root.right)
+        return max(left_ht, right_ht) + 1
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the total number of nodes in the binary tree. Each node is visited once during the traversal.
+
+- Space Complexity: O(H) Auxiliary Space
+  - Where `H` is the height of the tree, corresponding to the maximum call stack depth ($O(N)$ worst-case for a skewed tree, $O(\log N)$ best-case for a balanced tree).
+===================================================================

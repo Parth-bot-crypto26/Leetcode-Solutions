@@ -1,0 +1,118 @@
+===================================================================
+LEETCODE 572: SUBTREE OF ANOTHER TREE
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given the roots of two binary trees `root` and `subRoot`, return `true` if there 
+is a subtree of `root` with the same structure and node values as `subRoot`, and `false` otherwise.
+A subtree consists of a node in the tree and all of its descendants.
+
+Constraints & Notes:
+- The number of nodes in `root` is in the range `[1, 2000]`.
+- The number of nodes in `subRoot` is in the range `[1, 1000]`.
+- $-10^4 \le \text{root.val}, \text{subRoot.val} \le 10^4$
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Recursive Tree Traversal combined with Identical Tree Comparison** is **100% optimal, remarkably clean, and textbook-perfect!**
+
+1. DUAL-FUNCTION RECURSIVE CHECK:
+   - **`isIdentical` Helper**: This function acts as a structural and value validator (identical to LeetCode 100: Same Tree) which checks whether two trees are completely identical.
+   - **`isSubtree` Traversal**: We traverse `root` recursively. At every node we visit, we check two things:
+     1. If `root->val == subRoot->val`, we test if `isIdentical(root, subRoot)` is true.
+     2. If not, we recursively search the left and right subtrees (`isSubtree(root->left, subRoot) || isSubtree(root->right, subRoot)`).
+
+2. EFFICIENCY:
+   - Time Complexity: $O(M \times N)$ in the worst-case scenario (where $M$ is the number of nodes in `root` and $N$ is the number of nodes in `subRoot`), though average performance is much faster due to early pruning on mismatched node values.
+   - Space Complexity: $O(H_{root} + H_{subRoot})$ auxiliary space consumed by the recursive call stacks.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: root = [3, 4, 5, 1, 2], subRoot = [4, 1, 2]
+
+- Visit root `3`: value `3 != 4`. Recurse to left child `4`.
+- Visit node `4`: value matches `subRoot` root (`4`).
+  - Calls `isIdentical(node(4), subRoot(4))`:
+    - Compares values: `4 == 4`.
+    - Compares left children: `1 == 1`.
+    - Compares right children: `2 == 2`.
+    - Returns `true`.
+- Since `isIdentical` returns `true`, `isSubtree` immediately returns `true`.
+
+Final Output: `true`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal DFS Subtree Search)
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+private:
+    bool isIdentical(TreeNode* p, TreeNode* q) {
+        if (p == nullptr || q == nullptr) {
+            return p == q;
+        }
+        return (p->val == q->val) && 
+               isIdentical(p->left, q->left) && 
+               isIdentical(p->right, q->right); 
+    }
+
+public:
+    bool isSubtree(TreeNode* root, TreeNode* subRoot) {
+        if (root == nullptr || subRoot == nullptr) {
+            return root == subRoot;
+        }
+        if (root->val == subRoot->val && isIdentical(root, subRoot)) {
+            return true;
+        }
+        return isSubtree(root->left, subRoot) || isSubtree(root->right, subRoot);
+    }
+};
+
+
+# Equivalent Python Solution
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:
+        def is_identical(p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:
+            if not p or not q:
+                return p == q
+            return (p.val == q.val and 
+                    is_identical(p.left, q.left) and 
+                    is_identical(p.right, q.right))
+                    
+        if not root or not subRoot:
+            return root == subRoot
+        if root.val == subRoot.val and is_identical(root, subRoot):
+            return True
+        return self.isSubtree(root.left, subRoot) or self.isSubtree(root.right, subRoot)
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(M \cdot N)
+  - Where `M` is the number of nodes in `root` and `N` is the number of nodes in `subRoot`. In the worst case, `isIdentical` is invoked at nodes with matching values across the tree.
+
+- Space Complexity: O(H_{root} + H_{subRoot}) Auxiliary Space
+  - Combined maximum call stack depth corresponding to the heights of both binary trees.
+===================================================================

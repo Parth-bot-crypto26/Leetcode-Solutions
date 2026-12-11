@@ -1,0 +1,113 @@
+===================================================================
+977. SQUARES OF A SORTED ARRAY
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given an integer array `nums` sorted in non-decreasing order, return an array of 
+the squares of each number sorted in non-decreasing order.
+
+Constraints & Notes:
+- `1 <= nums.length <= 10^4`
+- $-10^4 \le \text{nums}[i] \le 10^4$
+- `nums` is sorted in non-decreasing order.
+- **Follow-up:** Can you find an $O(N)$ solution instead of a trivial $O(N \log N)$ sort?
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using the **Two-Pointer Extremity Comparison** is **100% optimal, remarkably clean, and textbook-perfect!**
+
+1. TWO-POINTER OPPOSITE-END SCAN:
+   - Since the original array is sorted, the largest squares must always lie at the extreme ends (either the heavily negative numbers on the far left or the large positive numbers on the far right).
+   - By initializing two pointers `left = 0` and `right = n - 1`, we can compare `abs(nums[left])` with `abs(nums[right])`.
+   - We greedily pick the larger absolute value, square it, and place it at the current end of our result array (`pos`), filling the output vector backwards from `n - 1` down to `0`. This entirely eliminates the need for an expensive $O(N \log N)$ sorting step!
+
+2. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is the number of elements in `nums`, traversing each element at most once.
+   - Space Complexity: $O(N)$ auxiliary memory to store the resulting sorted squares array.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: nums = [-4, -1, 0, 3, 10]
+
+- Initialization: `left = 0`, `right = 4`, `pos = 4`, `result = [0, 0, 0, 0, 0]`
+- Iteration 1:
+  - `abs(nums[0]) = 4`, `abs(nums[4]) = 10`. `10 > 4`, so pick `nums[4] = 10`.
+  - `result[4] = 100`. `right` moves to `3`, `pos` moves to `3`.
+- Iteration 2:
+  - `abs(nums[0]) = 4`, `abs(nums[3]) = 3`. `4 > 3`, so pick `nums[0] = -4`.
+  - `result[3] = 16`. `left` moves to `1`, `pos` moves to `2`.
+- Iteration 3:
+  - `abs(nums[1]) = 1`, `abs(nums[3]) = 3`. `3 > 1`, so pick `nums[3] = 3`.
+  - `result[2] = 9`. `right` moves to `2`, `pos` moves to `1`.
+- Iteration 4:
+  - `abs(nums[1]) = 1`, `abs(nums[2]) = 0`. `1 > 0`, so pick `nums[1] = -1`.
+  - `result[1] = 1`. `left` moves to `2`, `pos` moves to `0`.
+- Iteration 5:
+  - `left == right == 2`. Pick `nums[2] = 0`.
+  - `result[0] = 0`. `left` moves to `3` (loop terminates).
+
+Final Output: `[0, 1, 9, 16, 100]`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Two-Pointer Pass)
+#include <vector>
+#include <cmath>
+
+class Solution {
+public:
+    std::vector<int> sortedSquares(std::vector<int>& nums) {
+        int n = nums.size();
+        std::vector<int> result(n);
+        int left = 0, right = n - 1, pos = n - 1;
+        
+        while (left <= right) {
+            if (std::abs(nums[left]) > std::abs(nums[right])) {
+                result[pos] = nums[left] * nums[left];
+                left++;
+            } else {
+                result[pos] = nums[right] * nums[right];
+                right--;
+            }
+            pos--;
+        }
+        
+        return result;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def sortedSquares(self, nums: list[int]) -> list[int]:
+        n = len(nums)
+        result = [0] * n
+        left, right = 0, n - 1
+        pos = n - 1
+        
+        while left <= right:
+            if abs(nums[left]) > abs(nums[right]):
+                result[pos] = nums[left] ** 2
+                left += 1
+            else:
+                result[pos] = nums[right] ** 2
+                right -= 1
+            pos -= 1
+            
+        return result
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `nums`. The pointers `left` and `right` converge toward each other in a single linear pass.
+
+- Space Complexity: O(N) Auxiliary Space
+  - Space required to allocate and return the `result` vector of size `N`.
+===================================================================

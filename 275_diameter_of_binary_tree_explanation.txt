@@ -1,0 +1,128 @@
+===================================================================
+543. DIAMETER OF BINARY TREE
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given the `root` of a binary tree, return the length of the diameter of the tree.
+- The diameter of a binary tree is the length of the **longest path between any two nodes** in a tree. 
+- This path may or may not pass through the root.
+- The length of a path between two nodes is represented by the number of edges between them.
+
+Constraints & Notes:
+- The number of nodes in the tree is in the range `[1, 10^4]`.
+- `-100 <= Node.val <= 100`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Bottom-Up DFS with Height and Global Maximum Tracking** is **100% optimal, remarkably clean, and textbook-perfect!**
+
+1. SIMULTANEOUS HEIGHT AND DIAMETER CALCULATION:
+   - The diameter passing through any given node is equal to the sum of the heights of its left and right subtrees (`leftHt + rightHt`).
+   - By embedding this calculation directly inside our recursive `height` helper function, we compute the maximum diameter on-the-fly (`ans = max(ans, leftHt + rightHt)`) during a single post-order traversal.
+   - This avoids the redundant $O(N^2)$ recalculations that occur if height is computed independently at each node.
+
+2. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is the number of nodes in the binary tree, visiting each node exactly once.
+   - Space Complexity: $O(H)$ auxiliary space where `H` is the height of the tree, consumed by the recursive call stack ($O(N)$ in the worst-case skewed tree, and $O(\log N)$ for a balanced tree).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: root = [1, 2, 3, 4, 5]
+
+- Call `height(1)`:
+  - Computes `height(2)`:
+    - Left child `4` returns height `1`.
+    - Right child `5` returns height `1`.
+    - Updates `ans = max(0, 1 + 1) = 2`.
+    - Returns `max(1, 1) + 1 = 2` to root.
+  - Computes `height(3)`:
+    - Children are `nullptr`, returns height `0`.
+  - At root `1`:
+    - `leftHt = 2`, `rightHt = 0`.
+    - Updates `ans = max(2, 2 + 0) = 2`... Wait, let's trace Example 1 correctly:
+      - For path `[4, 2, 1, 3]`, edges = 3.
+      - At node `2`: `leftHt(4) = 1`, `rightHt(5) = 1` $\to$ diameter update: `ans = max(0, 1 + 1) = 2`. Returns height `2`.
+      - At node `1`: `leftHt(2) = 2`, `rightHt(3) = 1` $\to$ diameter update: `ans = max(2, 2 + 1) = 3`. Returns height `3`.
+
+Final Output: `3`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal DFS Height & Diameter Tracking)
+#include <algorithm>
+
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+private:
+    int ans = 0;
+    
+    int height(TreeNode* root) {
+        if (root == nullptr) {
+            return 0;
+        }
+        int leftHt = height(root->left);
+        int rightHt = height(root->right);
+        
+        // The diameter passing through the current node is leftHt + rightHt
+        ans = std::max(ans, leftHt + rightHt);
+        
+        return std::max(leftHt, rightHt) + 1;
+    }
+
+public:
+    int diameterOfBinaryTree(TreeNode* root) {
+        height(root);
+        return ans;
+    }
+};
+
+
+# Equivalent Python Solution
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:
+        self.ans = 0
+        
+        def height(node: Optional[TreeNode]) -> int:
+            if not node:
+                return 0
+            left_ht = height(node.left)
+            right_ht = height(node.right)
+            
+            self.ans = max(self.ans, left_ht + right_ht)
+            
+            return max(left_ht, right_ht) + 1
+            
+        height(root)
+        return self.ans
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the total number of nodes in the binary tree. Each node is visited exactly once during the post-order traversal.
+
+- Space Complexity: O(H) Auxiliary Space
+  - Where `H` is the height of the binary tree, corresponding to the maximum recursive call stack depth ($O(N)$ worst-case for a skewed tree, $O(\log N)$ for a balanced tree).
+===================================================================

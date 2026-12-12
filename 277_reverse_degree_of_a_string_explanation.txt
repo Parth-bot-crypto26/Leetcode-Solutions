@@ -1,0 +1,92 @@
+===================================================================
+3498. REVERSE DEGREE OF A STRING
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a string `s`, calculate its reverse degree.
+The reverse degree is calculated as follows:
+1. For each character, multiply its position in the reversed alphabet ('a' = 26, 'b' = 25, ..., 'z' = 1) with its 1-indexed position in the string.
+2. Sum these products for all characters in the string.
+Return the reverse degree of `s`.
+
+Constraints & Notes:
+- `1 <= s.length <= 1000`
+- `s` consists of only lowercase English letters.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Linear Scan with Reversed Alphabet Mapping** is **100% optimal, remarkably clean, and textbook-perfect!**
+
+1. CHARACTER POSITION CALCULATION:
+   - For each character `s[i]`, its 1-indexed position in the string is `stringIdx = i + 1`.
+   - Its position in the reversed alphabet is correctly computed using `26 - (s[i] - 'a')` (e.g., `'a'` gives `26 - 0 = 26`, and `'z'` gives `26 - 25 = 1`).
+   - We accumulate the product of these two indices for every character in a single pass.
+
+2. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is the length of string `s`, visiting each character once.
+   - Space Complexity: $O(1)$ auxiliary memory space, using only a few scalar variables.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = "abc"
+
+- `i = 0`, char `'a'`:
+  - `stringIdx = 1`
+  - `reverseIdx = 26 - ('a' - 'a') = 26`
+  - Product = `1 * 26 = 26`. `sum` becomes `26`.
+- `i = 1`, char `'b'`:
+  - `stringIdx = 2`
+  - `reverseIdx = 26 - ('b' - 'a') = 25`
+  - Product = `2 * 25 = 50`. `sum` becomes `26 + 50 = 76`.
+- `i = 2`, char `'c'`:
+  - `stringIdx = 3`
+  - `reverseIdx = 26 - ('c' - 'a') = 24`
+  - Product = `3 * 24 = 72`. `sum` becomes `76 + 72 = 148`.
+
+Final Output: `148`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Linear Scan)
+#include <string>
+
+class Solution {
+public:
+    int reverseDegree(std::string s) {
+        int sum = 0;
+        int n = s.length();
+        for (int i = 0; i < n; ++i) {
+            int stringIdx = i + 1;
+            int reverseIdx = 26 - (s[i] - 'a');
+            sum += stringIdx * reverseIdx;
+        }
+        return sum;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def reverseDegree(self, s: str) -> int:
+        total_sum = 0
+        for i, char in enumerate(s):
+            string_idx = i + 1
+            reverse_idx = 26 - (ord(char) - ord('a'))
+            total_sum += string_idx * reverse_idx
+        return total_sum
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of the string `s`. The loop iterates through each character exactly once.
+
+- Space Complexity: O(1) Auxiliary Space
+  - Requires constant extra memory space.
+===================================================================

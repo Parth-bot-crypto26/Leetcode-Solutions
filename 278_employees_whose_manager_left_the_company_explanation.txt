@@ -1,0 +1,60 @@
+===================================================================
+1978. EMPLOYEES WHOSE MANAGER LEFT THE COMPANY
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Table: `Employees`
+- `employee_id` (int, Primary Key)
+- `name` (varchar)
+- `manager_id` (int)
+- `salary` (int)
+
+Find the IDs of the employees whose **salary is strictly less than $30000** and whose **manager left the company**. 
+When a manager leaves, their record is deleted from the `Employees` table, but the reports retain their `manager_id`.
+Return the result table ordered by `employee_id`.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your SQL implementation using **Subquery Exclusion (`NOT IN`)** is **100% correct, highly readable, and idiomatic!**
+
+1. CONDITION BREAKDOWN:
+   - `salary < 30000`: Filters employees based on the salary threshold.
+   - `manager_id IS NOT NULL`: Ensures we exclude top-level executives/managers who naturally have `NULL` manager IDs and weren't reporting to anyone who left.
+   - `manager_id NOT IN (SELECT employee_id FROM Employees)`: Checks if the manager ID does not exist anywhere in the current `Employees` table (meaning they left and were deleted).
+
+2. ALTERNATIVE APPROACH (LEFT JOIN):
+   - You can also solve this efficiently using a `LEFT JOIN` (matching employees to their managers). If an employee has a non-null `manager_id` but the joined manager's record returns `NULL`, it proves the manager left!
+
+3. EFFICIENCY:
+   - Time & Space Complexity: Standard database indexing and join/subquery optimizations handle this efficiently in $O(N \log N)$ time due to the final sorting step.
+
+-------------------------------------------------------------------
+[SQL IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+-- MySQL Solution (Your Code - Optimal Subquery Approach)
+SELECT 
+    employee_id
+FROM Employees  
+WHERE salary < 30000
+  AND manager_id IS NOT NULL
+  AND manager_id NOT IN (
+      SELECT employee_id 
+      FROM Employees    
+  )
+ORDER BY employee_id;
+
+
+-- Alternative Solution (Left Join Approach)
+SELECT 
+    e1.employee_id
+FROM Employees e1
+LEFT JOIN Employees e2 
+  ON e1.manager_id = e2.employee_id
+WHERE e1.salary < 30000
+  AND e1.manager_id IS NOT NULL
+  AND e2.employee_id IS NULL
+ORDER BY e1.employee_id;
+===================================================================

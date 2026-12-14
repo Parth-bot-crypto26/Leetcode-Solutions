@@ -1,0 +1,138 @@
+===================================================================
+LEETCODE 3524: FIND X VALUE OF ARRAY I
+===================================================================
+
+[PROBLEM DESCRIPTION]
+You are given an array of positive integers `nums`, and a positive integer `k`.
+In a single operation, you can remove any non-overlapping prefix and suffix from `nums` 
+(either or both can be empty) such that `nums` remains non-empty.
+Find the `x`-value of `nums` for each $0 \le x \le k - 1$, defined as the number of ways 
+to perform this operation so that the product of the remaining contiguous elements leaves 
+a remainder of `x` when divided by `k`.
+
+Constraints & Notes:
+- `1 <= nums[i] <= 10^9`
+- `1 <= nums.length <= 10^5`
+- `1 <= k <= 5`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Space-Optimized 1D Dynamic Programming over Subarray Remainders** is **100% optimal, remarkably clean, and executes in strictly linear time!**
+
+1. CONTIGUOUS SUBARRAY EQUIVALENCE:
+   - Removing a non-overlapping prefix and suffix while leaving the array non-empty is mathematically identical to selecting **any non-empty contiguous subarray** `nums[i..j]`.
+   - Since $k \le 5$, the state space of possible remainders modulo `k` is tiny ($0, 1, \dots, k - 1$).
+
+2. STATE TRANSITION & MOVE SEMANTICS:
+   - Let `dp[r]` track the number of non-empty subarrays ending at the previous index whose product modulo `k` equals `r`.
+   - When processing `num` with `val = num % k`:
+     - Starting a brand new single-element subarray `[num]` increments `next_dp[val]`.
+     - Extending any existing subarray ending at the previous index transitions remainder `r` to `(r * val) % k`.
+   - Accumulating `next_dp[r]` into `ans[r]` at each step counts all valid subarrays ending at the current index, and `dp = std::move(next_dp)` avoids unnecessary vector copying.
+
+3. EFFICIENCY & OVERFLOW SAFETY:
+   - Time Complexity: $O(N \cdot k)$ where $N \le 10^5$ and $k \le 5$ (effectively $O(N)$).
+   - Space Complexity: $O(k)$ auxiliary space (effectively $O(1)$).
+   - Return Type: Uses `long long` appropriately, as total subarrays $\frac{N(N+1)}{2} \approx 5 \times 10^9$ exceeds 32-bit signed integer limits.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: nums = [1, 2, 3, 4, 5], k = 3
+
+- Initialization: `ans = [0, 0, 0]`, `dp = [0, 0, 0]`
+- Step 1 (`num = 1`, `val = 1`):
+  - `next_dp = [0, 1, 0]` (subarray `[1]`).
+  - `ans` becomes `[0, 1, 0]`, `dp = [0, 1, 0]`.
+- Step 2 (`num = 2`, `val = 2`):
+  - Single element `[2]`: `next_dp[2]++`.
+  - Extend `dp[1] = 1`: `(1 * 2) % 3 = 2` $\to$ `next_dp[2] += 1`.
+  - `next_dp = [0, 0, 2]`, `ans` becomes `[0, 1, 2]`, `dp = [0, 0, 2]`.
+- Step 3 (`num = 3`, `val = 0`):
+  - Single element `[3]`: `next_dp[0]++`.
+  - Extend `dp[2] = 2`: `(2 * 0) % 3 = 0` $\to$ `next_dp[0] += 2`.
+  - `next_dp = [3, 0, 0]`, `ans` becomes `[3, 1, 2]`, `dp = [3, 0, 0]`.
+- Step 4 (`num = 4`, `val = 1`):
+  - Single element `[4]`: `next_dp[1]++`.
+  - Extend `dp[0] = 3`: `(0 * 1) % 3 = 0` $\to$ `next_dp[0] += 3`.
+  - `next_dp = [3, 1, 0]`, `ans` becomes `[6, 2, 2]`, `dp = [3, 1, 0]`.
+- Step 5 (`num = 5`, `val = 2`):
+  - Single element `[5]`: `next_dp[2]++`.
+  - Extend `dp[0] = 3`: `(0 * 2) % 3 = 0` $\to$ `next_dp[0] += 3`.
+  - Extend `dp[1] = 1`: `(1 * 2) % 3 = 2` $\to$ `next_dp[2] += 1`.
+  - `next_dp = [3, 0, 2]`, `ans` becomes `[9, 2, 4]`.
+
+Final Output: `[9, 2, 4]`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal 1D Remainder DP)
+#include <vector>
+#include <utility>
+
+class Solution {
+public:
+    std::vector<long long> resultArray(std::vector<int>& nums, int k) {
+        std::vector<long long> ans(k, 0);
+        std::vector<long long> dp(k, 0);
+        
+        for (int num : nums) {
+            std::vector<long long> next_dp(k, 0);
+            int val = num % k;
+            next_dp[val]++;
+            
+            for (int r = 0; r < k; ++r) {
+                if (dp[r] > 0) {
+                    int new_rem = (r * val) % k;
+                    next_dp[new_rem] += dp[r];
+                }
+            }
+            
+            for (int r = 0; r < k; ++r) {
+                ans[r] += next_dp[r];
+            }
+            
+            dp = std::move(next_dp);
+        }
+        
+        return ans;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def resultArray(self, nums: list[int], k: int) -> list[int]:
+        ans = [0] * k
+        dp = [0] * k
+        
+        for num in nums:
+            next_dp = [0] * k
+            val = num % k
+            next_dp[val] += 1
+            
+            for r in range(k):
+                if dp[r] > 0:
+                    next_dp[(r * val) % k] += dp[r]
+                    
+            for r in range(k):
+                ans[r] += next_dp[r]
+                
+            dp = next_dp
+            
+        return ans
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N * k)
+  - Where `N` is the length of `nums` and `k <= 5`. Each element performs `k` constant-time state transitions, making the algorithm strictly linear in practice.
+
+- Space Complexity: O(k) Auxiliary Space
+  - Only two small arrays of size `k` are maintained at any given step, reducing memory overhead to $O(1)$ relative to `N`.
+===================================================================

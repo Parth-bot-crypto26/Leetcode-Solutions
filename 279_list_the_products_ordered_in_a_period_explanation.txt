@@ -1,0 +1,54 @@
+===================================================================
+1327. LIST THE PRODUCTS ORDERED IN A PERIOD
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Table: `Products` (`product_id`, `product_name`, `product_category`)
+Table: `Orders` (`product_id`, `order_date`, `unit`)
+
+Write a solution to get the names of products that have **at least 100 units** ordered 
+in **February 2020** along with their total units.
+Return the result table in any order.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your SQL implementation using **Inner Join, Date Range Filtering (`BETWEEN`), and `HAVING` Aggregation** is **100% optimal, clean, and idiomatic!**
+
+1. QUERY STRATEGY:
+   - **Join**: Connects `Products` and `Orders` on `product_id`.
+   - **Date Filtering**: `BETWEEN '2020-02-01' AND '2020-02-29'` correctly filters all orders placed in February 2020 (accounting for leap year). Alternatively, `DATE_FORMAT(o.order_date, '%Y-%m') = '2020-02'` or `YEAR(o.order_date) = 2020 AND MONTH(o.order_date) = 2` can be used.
+   - **Aggregation & Filtering**: `GROUP BY p.product_id, p.product_name` aggregates total units per product, and `HAVING SUM(o.unit) >= 100` filters out products with fewer than 100 total ordered units in that period.
+
+2. EFFICIENCY:
+   - Time & Space Complexity: Handled efficiently by standard database indexing and hash aggregation in $O(N \log N)$ time.
+
+-------------------------------------------------------------------
+[SQL IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+-- MySQL Solution (Your Code - Optimal Date Range Join & Group By)
+SELECT 
+    p.product_name,
+    SUM(o.unit) AS unit
+FROM Products p
+JOIN Orders o 
+    ON p.product_id = o.product_id
+WHERE o.order_date BETWEEN '2020-02-01' AND '2020-02-29'
+GROUP BY p.product_id, p.product_name
+HAVING SUM(o.unit) >= 100;
+
+
+-- Alternative Solution (Using Built-in Date Functions)
+SELECT 
+    p.product_name,
+    SUM(o.unit) AS unit
+FROM Products p
+JOIN Orders o 
+    ON p.product_id = o.product_id
+WHERE o.order_date >= '2020-02-01' 
+  AND o.order_date <= '2020-02-29'
+GROUP BY p.product_id, p.product_name
+HAVING SUM(o.unit) >= 100;
+===================================================================

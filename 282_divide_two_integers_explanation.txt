@@ -1,0 +1,127 @@
+===================================================================
+LEETCODE 29: DIVIDE TWO INTEGERS
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given two 32-bit signed integers `dividend` and `divisor`, divide `dividend` by 
+`divisor` without using multiplication (`*`), division (`/`), or modulo (`%`).
+- Truncate the result toward zero.
+- Clamp overflow to 32-bit signed range `[-2^31, 2^31 - 1]` (`[INT_MIN, INT_MAX]`).
+
+Constraints & Notes:
+- `-2^31 <= dividend, divisor <= 2^31 - 1`
+- `divisor != 0`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Bitwise Doubling (Exponential Subtraction)** is **100% optimal, clean, and overflow-safe!**
+
+1. OVERFLOW GUARD & WIDE-TYPE PROMOTION:
+   - The only case where truncating division overflows 32-bit signed integers is `INT_MIN / -1` (`-2^31 / -1 = +2^31`, which exceeds `INT_MAX = 2^31 - 1`). Handling this upfront returns `INT_MAX` immediately.
+   - Casting `dividend` and `divisor` to `long long` before taking `abs` avoids undefined behavior when `dividend == INT_MIN` or `divisor == INT_MIN`, since `abs(INT_MIN)` cannot be represented in a 32-bit signed `int`.
+
+2. BITWISE EXPONENTIAL SUBTRACTION:
+   - Repeatedly subtracting `divisor` one step at a time takes $O(\text{quotient})$ time, which TLEs for large dividends and small divisors.
+   - Instead, in each outer iteration while `absDividend >= absDivisor`, you double `tempDivisor` (`tempDivisor <<= 1`) and `multiple` (`multiple <<= 1`) as long as `absDividend >= (tempDivisor << 1)`.
+   - This finds the largest power-of-two multiple `tempDivisor = absDivisor * 2^k` that still fits in `absDividend`, subtracts it in $O(1)$, and adds `multiple = 2^k` to `quotient`.
+
+3. SIGN DETERMINATION VIA XOR:
+   - `bool isNegative = (dividend < 0) ^ (divisor < 0);` cleanly determines whether the truncated quotient should be negated. Since `long long` holds up to `2^31` safely here, `-quotient` fits inside `int` for all non-overflow cases.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: dividend = 10, divisor = 3
+
+- Overflow check: `10 == INT_MIN && 3 == -1` is false.
+- `absDividend = 10`, `absDivisor = 3`, `quotient = 0`.
+- Outer iteration 1 (`10 >= 3`):
+  - `tempDivisor = 3`, `multiple = 1`.
+  - Inner check `10 >= (3 << 1)` (`10 >= 6`): true -> `tempDivisor = 6`, `multiple = 2`.
+  - Inner check `10 >= (6 << 1)` (`10 >= 12`): false -> stop doubling.
+  - `absDividend = 10 - 6 = 4`, `quotient = 0 + 2 = 2`.
+- Outer iteration 2 (`4 >= 3`):
+  - `tempDivisor = 3`, `multiple = 1`.
+  - Inner check `4 >= (3 << 1)` (`4 >= 6`): false -> stop doubling.
+  - `absDividend = 4 - 3 = 1`, `quotient = 2 + 1 = 3`.
+- Outer loop ends (`1 < 3`).
+- `isNegative = false ^ false = false` -> returns `3`.
+
+Final Output: `3`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Bitwise Doubling)
+#include <cstdlib>
+#include <climits>
+
+class Solution {
+public:
+    int divide(int dividend, int divisor) {
+        if (dividend == INT_MIN && divisor == -1) {
+            return INT_MAX;
+        }
+
+        long long absDividend = std::llabs((long long)dividend);
+        long long absDivisor = std::llabs((long long)divisor);
+        long long quotient = 0;
+
+        while (absDividend >= absDivisor) {
+            long long tempDivisor = absDivisor;
+            long long multiple = 1;
+
+            while (absDividend >= (tempDivisor << 1)) {
+                tempDivisor <<= 1;
+                multiple <<= 1;
+            }
+
+            absDividend -= tempDivisor;
+            quotient += multiple;
+        }
+
+        bool isNegative = (dividend < 0) ^ (divisor < 0);
+        return isNegative ? -quotient : quotient;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def divide(self, dividend: int, divisor: int) -> int:
+        INT_MIN, INT_MAX = -2**31, 2**31 - 1
+        if dividend == INT_MIN and divisor == -1:
+            return INT_MAX
+
+        is_negative = (dividend < 0) ^ (divisor < 0)
+        abs_dividend = abs(dividend)
+        abs_divisor = abs(divisor)
+        quotient = 0
+
+        while abs_dividend >= abs_divisor:
+            temp_divisor = abs_divisor
+            multiple = 1
+
+            while abs_dividend >= (temp_divisor << 1):
+                temp_divisor <<= 1
+                multiple <<= 1
+
+            abs_dividend -= temp_divisor
+            quotient += multiple
+
+        res = -quotient if is_negative else quotient
+        return max(INT_MIN, min(INT_MAX, res))
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O((\log N)^2)
+  - Where `N` is `absDividend`. Each outer step reduces `absDividend` by at least half (or shifts down the highest remaining bit multiple), and the inner doubling loop runs at most $\log_2(N)$ times per outer iteration, resulting in $O((\log N)^2)$ operations (at most ~32 bits).
+
+- Space Complexity: O(1) Auxiliary Space
+  - Uses only fixed-size scalar variables (`long long` and `bool`).
+===================================================================

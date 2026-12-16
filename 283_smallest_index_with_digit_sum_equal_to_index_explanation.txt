@@ -1,0 +1,93 @@
+===================================================================
+LEETCODE 3550: SMALLEST INDEX WITH DIGIT SUM EQUAL TO INDEX
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given an integer array `nums`, return the smallest index `i` such that the sum of 
+the digits of `nums[i]` is equal to `i`.
+If no such index exists, return `-1`.
+
+Constraints & Notes:
+- `1 <= nums.length <= 100`
+- `0 <= nums[i] <= 1000`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Left-to-Right Linear Scan with On-the-Fly Digit Extraction** is **100% optimal, clean, and idiomatic!**
+
+1. EARLY EXIT ON FIRST MATCH:
+   - Iterating `i` from `0` to `nums.size() - 1` naturally visits indices in increasing order.
+   - The first index where `sum == i` is guaranteed to be the smallest valid index, so returning `i` immediately avoids unnecessary remaining iterations.
+
+2. DIGIT SUM EXTRACTION:
+   - For each element `nums[i]`, copying into a local `int num = nums[i]` preserves the input vector in place.
+   - Repeatedly adding `num % 10` and dividing `num` by `10` until `num == 0` computes the base-10 digit sum cleanly. When `nums[i] == 0`, the `while` loop does not execute, leaving `sum = 0` (which matches `i = 0` if `i == 0`).
+
+3. EFFICIENCY:
+   - Time Complexity: O(N \cdot D) where `N` is `nums.size()` and `D = \lfloor \log_{10}(\text{nums}[i]) \rfloor + 1` is the number of decimal digits (`D <= 4` since `nums[i] <= 1000`), effectively linear $O(N)$ in practice.
+   - Space Complexity: O(1) auxiliary space, using only scalar loop and accumulator variables.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: nums = [1, 10, 11]
+
+- `i = 0`, `nums[0] = 1`:
+  - Digit sum of `1` is `1`. `1 != 0`.
+- `i = 1`, `nums[1] = 10`:
+  - `10 % 10 = 0` -> `sum = 0`, `num = 1`.
+  - `1 % 10 = 1` -> `sum = 1`, `num = 0`.
+  - `sum == i` (`1 == 1`) -> returns `1` immediately.
+
+Final Output: `1`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Linear Scan)
+#include <vector>
+
+class Solution {
+public:
+    int smallestIndex(std::vector<int>& nums) {
+        for (int i = 0; i < static_cast<int>(nums.size()); ++i) {
+            int num = nums[i];
+            int sum = 0;
+            while (num > 0) {
+                sum += num % 10;
+                num /= 10;
+            }
+            if (sum == i) {
+                return i;
+            }
+        }
+        return -1;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def smallestIndex(self, nums: list[int]) -> int:
+        for i, num in enumerate(nums):
+            digit_sum = 0
+            while num > 0:
+                digit_sum += num % 10
+                num //= 10
+            if digit_sum == i:
+                return i
+        return -1
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N \cdot D)
+  - Where `N` is the length of `nums` and `D` is the number of digits in `nums[i]` (at most `4` for `nums[i] <= 1000`).
+
+- Space Complexity: O(1) Auxiliary Space
+  - Uses constant extra memory with no auxiliary containers.
+===================================================================

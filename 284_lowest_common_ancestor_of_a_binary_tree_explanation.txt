@@ -1,0 +1,117 @@
+===================================================================
+LEETCODE 236: LOWEST COMMON ANCESTOR OF A BINARY TREE
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a binary tree and two nodes `p` and `q`, find their Lowest Common Ancestor (LCA)—
+the lowest node in the tree that has both `p` and `q` as descendants (allowing a node 
+to be a descendant of itself).
+
+Constraints & Notes:
+- Number of nodes is in `[2, 10^5]`.
+- `-10^9 <= Node.val <= 10^9`, all values unique.
+- `p != q`, and both `p` and `q` exist in the tree.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Bottom-Up Post-Order DFS** is **100% optimal, clean, and idiomatic!**
+
+1. BASE CASES & NODE MATCHING:
+   - `if (root == NULL) return NULL;` terminates traversal down empty branches.
+   - `if (root->val == p->val || root->val == q->val) return root;` immediately returns `root` when either `p` or `q` is found. Because both `p` and `q` are guaranteed to exist in the tree, if one is an ancestor of the other, returning the higher match early is valid: the deeper node must lie somewhere below it, so no higher ancestor can be lower than this match.
+
+2. COMBINING LEFT AND RIGHT SUBTREE RESULTS:
+   - `leftLCA` and `rightLCA` search the left and right subtrees recursively.
+   - `if (leftLCA && rightLCA) return root;`: One target was found in the left subtree and the other in the right subtree, making the current `root` their lowest common ancestor.
+   - `else if (leftLCA != NULL) return leftLCA;`: Both targets (or the single remaining match) reside in or below `leftLCA`, so propagate `leftLCA` upward.
+   - `else return rightLCA;`: Otherwise, propagate `rightLCA` upward (or `NULL` if neither subtree matched).
+
+3. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is the number of nodes in the tree, visiting each node at most once.
+   - Space Complexity: $O(H)$ auxiliary space where `H` is the height of the tree, used by the recursion call stack ($O(N)$ worst-case skewed tree, $O(\log N)$ balanced tree).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], p = 5, q = 4
+
+- `lowestCommonAncestor(3, 5, 4)`:
+  - `3` is neither `5` nor `4`.
+  - Recurses left on `5`: `root->val == p->val` (`5 == 5`) -> immediately returns node `5` without descending further into `5`'s children (`6`, `2`, `7`, `4`), since `4` is guaranteed to exist in the tree and `5` is an ancestor of `4`.
+  - Recurses right on `1`: subtrees `0` and `8` return `NULL`, so `1` returns `NULL`.
+- Back at root `3`:
+  - `leftLCA` is node `5`, `rightLCA` is `NULL`.
+  - `leftLCA && rightLCA` is false; `leftLCA != NULL` is true -> returns node `5`.
+
+Final Output: Node with value `5`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Bottom-Up DFS)
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode(int x) : val(x), left(NULL), right(NULL) {}
+ * };
+ */
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        if (root == NULL) {
+            return NULL;
+        }
+        if (root->val == p->val || root->val == q->val) {
+            return root;
+        }
+        TreeNode* leftLCA = lowestCommonAncestor(root->left, p, q);
+        TreeNode* rightLCA = lowestCommonAncestor(root->right, p, q);
+        if (leftLCA && rightLCA) {
+            return root;
+        } else if (leftLCA != NULL) {
+            return leftLCA;
+        } else {
+            return rightLCA;
+        }
+    }
+};
+
+
+# Equivalent Python Solution
+class TreeNode:
+    def __init__(self, x):
+        self.val = x
+        self.left = None
+        self.right = None
+
+class Solution:
+    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':
+        if root is None:
+            return None
+        if root.val == p.val or root.val == q.val:
+            return root
+        left_lca = self.lowestCommonAncestor(root.left, p, q)
+        right_lca = self.lowestCommonAncestor(root.right, p, q)
+        if left_lca and right_lca:
+            return root
+        elif left_lca is not None:
+            return left_lca
+        else:
+            return right_lca
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the number of nodes in the binary tree; each node is visited once in the worst case.
+
+- Space Complexity: O(H) Auxiliary Space
+  - Where `H` is the height of the tree, accounting for the recursive call stack ($O(N)$ worst-case, $O(\log N)$ balanced).
+===================================================================

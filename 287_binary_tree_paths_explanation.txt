@@ -1,0 +1,120 @@
+===================================================================
+LEETCODE 257: BINARY TREE PATHS
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given the `root` of a binary tree, return all root-to-leaf paths in any order.
+A leaf is a node with no children (`left == NULL && right == NULL`).
+
+Constraints & Notes:
+- Number of nodes is in `[1, 100]`.
+- `-100 <= Node.val <= 100`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Top-Down DFS with Path Accumulation** is **100% correct, clean, and clear!**
+
+1. PATH INITIALIZATION & LEAF RECORDING:
+   - `binaryTreePaths` initializes `path` with `to_string(root->val)` and starts `dfs` from `root`.
+   - Whenever `root->left == NULL && root->right == NULL`, `root` is a leaf, so `path` is pushed into `ans` and recursion returns.
+
+2. CHILD RECURSION & CRITIQUE / OPTIMIZATION NOTE:
+   - For non-leaf nodes, `dfs` recurses on `root->left` and `root->right` (when non-null), appending `"->" + to_string(child->val)` to the path string.
+   - Because `path` is passed by value in your code, each recursive branch gets its own copy automatically—safe from cross-branch mutation, though constructing new strings at every step adds extra allocations. Passing `string& path` and backtracking (`path.resize(prevLen)`) avoids intermediate string copies during traversal.
+
+3. EFFICIENCY:
+   - Time Complexity: O(N \cdot L) where `N` is the number of nodes in the tree and `L` is the average path string length (up to $O(N^2)$ in a skewed tree when summing all root-to-leaf path lengths).
+   - Space Complexity: O(H \cdot L) auxiliary space in the worst case due to recursion depth `H` and string copies along the active path ($O(N^2)$ worst-case skewed tree, $O(\log N \cdot \log N)$ balanced tree).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: root = [1, 2, 3, null, 5]
+
+- Start at root `1`: `path = "1"`. Not a leaf.
+- Recurse left to `2`: `path = "1->2"`. Not a leaf.
+  - Left child of `2` is `NULL`; recurse right to `5`: `path = "1->2->5"`.
+  - `5` is a leaf -> `ans.push_back("1->2->5")`.
+- Back at `1`, recurse right to `3`: `path = "1->3"`.
+  - `3` is a leaf -> `ans.push_back("1->3")`.
+
+Final Output: `["1->2->5", "1->3"]`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Top-Down DFS Path Construction)
+#include <string>
+#include <vector>
+
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+public:
+    void dfs(TreeNode* root, std::string path, std::vector<std::string>& ans) {
+        if (root->left == NULL && root->right == NULL) {
+            ans.push_back(path);
+            return;
+        }
+        if (root->left) {
+            dfs(root->left, path + "->" + std::to_string(root->left->val), ans);
+        }
+        if (root->right) {
+            dfs(root->right, path + "->" + std::to_string(root->right->val), ans);
+        }
+    }
+
+    std::vector<std::string> binaryTreePaths(TreeNode* root) {
+        std::vector<std::string> ans;
+        std::string path = std::to_string(root->val);
+        dfs(root, path, ans);
+        return ans;
+    }
+};
+
+
+# Equivalent Python Solution
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def binaryTreePaths(self, root: Optional[TreeNode]) -> list[str]:
+        ans = []
+
+        def dfs(node: Optional[TreeNode], path: str) -> None:
+            if not node.left and not node.right:
+                ans.append(path)
+                return
+            if node.left:
+                dfs(node.left, f"{path}->{node.left.val}")
+            if node.right:
+                dfs(node.right, f"{path}->{node.right.val}")
+
+        dfs(root, str(root.val))
+        return ans
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N \cdot L)
+  - Where `N` is the number of nodes in the tree and `L` is the path length per node/leaf (up to O(N^2) in a worst-case skewed tree).
+
+- Space Complexity: O(H \cdot L) Auxiliary Space
+  - Where `H` is the height of the tree and `L` is the path string size along the recursion stack (O(N^2) worst-case skewed tree, O((\log N)^2) balanced tree).
+===================================================================

@@ -1,0 +1,135 @@
+===================================================================
+LEETCODE 1807: EVALUATE THE BRACKET PAIRS OF A STRING
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a string `s` with non-nested parenthesized keys `(key)` and a list of key-value 
+pairs `knowledge` (`[key_i, value_i]`), replace each `(key)` with its mapped value 
+if present in `knowledge`, or `"?"` otherwise. Characters outside parentheses remain 
+unchanged.
+
+Constraints & Notes:
+- `1 <= s.length <= 10^5`
+- `0 <= knowledge.length <= 10^5`
+- `1 <= key_i.length, value_i.length <= 10`
+- Every `'('` has a matching `')'`, no nested brackets, and unique keys in `knowledge`.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Hash Table Lookup with Single-Pass State Machine** is **100% optimal, clean, and idiomatic!**
+
+1. HASH MAP CONSTRUCTION:
+   - Populating `std::unordered_map<std::string, std::string> dict` from `knowledge` enables average $O(1)$ lookup per bracketed key.
+   - Using `const auto& pair` avoids copying strings while building the table.
+
+2. SINGLE-PASS PARSING STATE (`inside`):
+   - `inside = false` tracks normal text outside parentheses; `inside = true` accumulates characters of the active key.
+   - On `'('`: sets `inside = true` and resets `key = ""`.
+   - On `')'`: clears `inside = false`, looks up `key` via `dict.find(key)`, and appends `it->second` if found or `'?'` if missing.
+   - On any other character: appends to `key` if `inside` is true, or directly to `result` if `inside` is false.
+
+3. EFFICIENCY & MICRO-OPTIMIZATION NOTE:
+   - Time Complexity: $O(L \cdot K + N)$ where `L` is `knowledge.size()`, `K` is average key/value string length, and `N` is `s.length()`. Each character of `s` is processed once, and each lookup/append takes average $O(\text{key/value length})$.
+   - Space Complexity: $O(L \cdot K + R)$ auxiliary space for `dict` and the output string `result` of length `R`. Calling `result.reserve(s.size())` and `key.reserve(10)` can further reduce heap reallocations on large inputs.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = "(name)is(age)yearsold", knowledge = [["name", "bob"], ["age", "two"]]
+
+- `dict` stores `"name" -> "bob"`, `"age" -> "two"`.
+- `'('`: `inside = true`, `key = ""`.
+- `"name"`: `inside` is true -> `key = "name"`.
+- `')'`: `inside = false`, `"name"` found -> `result = "bob"`.
+- `"is"`: `inside` is false -> `result = "bobis"`.
+- `'('` -> `"age"` -> `')'`: `"age"` found -> `result = "bobistwo"`.
+- `"yearsold"`: `inside` is false -> `result = "bobistwoyearsold"`.
+
+Final Output: `"bobistwoyearsold"`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Hash Map + Single-Pass Parser)
+#include <string>
+#include <vector>
+#include <unordered_map>
+
+class Solution {
+public:
+    std::string evaluate(std::string s, std::vector<std::vector<std::string>>& knowledge) {
+        std::unordered_map<std::string, std::string> dict;
+        dict.reserve(knowledge.size());
+        for (const auto& pair : knowledge) {
+            dict[pair[0]] = pair[1];
+        }
+
+        std::string result;
+        result.reserve(s.size());
+        std::string key;
+        key.reserve(10);
+        bool inside = false;
+
+        for (char c : s) {
+            if (c == '(') {
+                inside = true;
+                key.clear();
+            } else if (c == ')') {
+                inside = false;
+                auto it = dict.find(key);
+                if (it != dict.end()) {
+                    result += it->second;
+                } else {
+                    result += '?';
+                }
+            } else {
+                if (inside) {
+                    key += c;
+                } else {
+                    result += c;
+                }
+            }
+        }
+
+        return result;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def evaluate(self, s: str, knowledge: list[list[str]]) -> str:
+        dict_map = {k: v for k, v in knowledge}
+        result = []
+        key = []
+        inside = False
+
+        for c in s:
+            if c == '(':
+                inside = True
+                key.clear()
+            elif c == ')':
+                inside = False
+                k_str = "".join(key)
+                result.append(dict_map.get(k_str, '?'))
+            else:
+                if inside:
+                    key.append(c)
+                else:
+                    result.append(c)
+
+        return "".join(result)
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(L \cdot K + N)
+  - Where `L` is `knowledge.size()`, `K` is average key/value length, and `N` is `s.length()`. Building the hash map takes $O(L \cdot K)$ average time, and scanning `s` processes each character and key lookup in $O(1)$ average time per operation (proportional to key/value length).
+
+- Space Complexity: O(L \cdot K + R) Auxiliary Space
+  - Where `L \cdot K` is the space used by the hash map and `R` is the length of the evaluated output string `result` (plus $O(1)$ for the temporary `key` buffer).
+===================================================================

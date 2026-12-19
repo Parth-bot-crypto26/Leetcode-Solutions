@@ -1,0 +1,100 @@
+===================================================================
+LEETCODE 1614: MAXIMUM NESTING DEPTH OF THE PARENTHESES
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a valid parentheses string `s`, return the nesting depth of `s`.
+The nesting depth is the maximum number of nested parentheses at any point.
+
+Constraints & Notes:
+- `1 <= s.length <= 100`
+- `s` consists of digits `0-9`, operators `'+'`, `'-'`, `'*'`, `'/'`, and parentheses `'('`, `')'`.
+- `s` is guaranteed to be a valid parentheses string (VPS).
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Single-Pass Depth Counter** is **100% optimal, clean, and idiomatic!**
+
+1. DEPTH TRACKING WITHOUT A STACK:
+   - Because `s` is guaranteed to be a valid parentheses string, pushing and popping from an explicit stack is unnecessary—a simple integer counter `current_depth` suffices.
+   - Encountering `'('` increments `current_depth`, and `max_depth = std::max(max_depth, current_depth)` records the peak nesting level seen so far.
+   - Encountering `')'` decrements `current_depth` as a nested group closes; digits and arithmetic operators are ignored.
+
+2. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is the length of string `s`, scanning each character once in constant time.
+   - Space Complexity: $O(1)$ auxiliary space, using only two integer variables (`max_depth` and `current_depth`).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = "(1+(2*3)+((8)/4))+1"
+
+- `'('` -> `current_depth = 1`, `max_depth = 1`
+- `'1'`, `'+'` -> unchanged
+- `'('` -> `current_depth = 2`, `max_depth = 2`
+- `'2'`, `'*'`, `'3'` -> unchanged
+- `')'` -> `current_depth = 1`
+- `'+'` -> unchanged
+- `'('` -> `current_depth = 2`, `max_depth = 2`
+- `'('` -> `current_depth = 3`, `max_depth = 3`
+- `'8'` -> unchanged (`current_depth = 3`)
+- `')'` -> `current_depth = 2`
+- `'/'`, `'4'` -> unchanged
+- `')'` -> `current_depth = 1`
+- `')'` -> `current_depth = 0`
+- `'+'`, `'1'` -> unchanged
+
+Final Output: `3`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal O(1)-Space Depth Counter)
+#include <string>
+#include <algorithm>
+
+class Solution {
+public:
+    int maxDepth(std::string s) {
+        int max_depth = 0;
+        int current_depth = 0;
+        for (char c : s) {
+            if (c == '(') {
+                current_depth++;
+                max_depth = std::max(max_depth, current_depth);
+            } else if (c == ')') {
+                current_depth--;
+            }
+        }
+        return max_depth;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def maxDepth(self, s: str) -> int:
+        max_depth = 0
+        current_depth = 0
+        for c in s:
+            if c == '(':
+                current_depth += 1
+                if current_depth > max_depth:
+                    max_depth = current_depth
+            elif c == ')':
+                current_depth -= 1
+        return max_depth
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `s`; each character is inspected once in $O(1)$ time.
+
+- Space Complexity: O(1) Auxiliary Space
+  - Only two scalar integer variables are used regardless of input length.
+===================================================================

@@ -1,0 +1,114 @@
+===================================================================
+LEETCODE 114: FLATTEN BINARY TREE TO LINKED LIST
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given the `root` of a binary tree, flatten it in-place into a right-skewed 
+"linked list" following pre-order traversal order (`node -> left -> right`):
+- `right` points to the next node in pre-order.
+- `left` is set to `NULL` (`nullptr`) for every node.
+
+Constraints & Notes:
+- Number of nodes is in `[0, 2000]`.
+- `-100 <= Node.val <= 100`
+- Follow-up: Flatten in-place (with $O(1)$ extra space).
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Reverse Pre-Order DFS with a Running `nextRight` Pointer** is **100% optimal, remarkably concise, and idiomatic!**
+
+1. REVERSE PRE-ORDER TRAVERSAL (`right -> left -> root`):
+   - Standard pre-order visits `root -> left -> right`, so building the singly linked list from the tail backward visits the exact reverse order: `right` subtree first, then `left` subtree, then `root`.
+   - `nextRight` always holds the head of the already-flattened suffix that must follow the current `root` in pre-order.
+
+2. IN-PLACE POINTER REWIRING:
+   - After `flatten(root->right)` and `flatten(root->left)` finish, all nodes already visited are linked via `right` starting at `nextRight`.
+   - Setting `root->left = NULL`, `root->right = nextRight`, and advancing `nextRight = root` prepends `root` to the front of the flattened list in $O(1)$ time.
+   - Note: In LeetCode test harnesses, a single `Solution` instance may be reused across test cases; resetting `nextRight = nullptr` at the start of `flatten` (or using a helper/instance reset) is good defensive practice for multi-case drivers.
+
+3. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is the number of nodes in the tree; each node is visited once with constant-time pointer updates.
+   - Space Complexity: $O(H)$ auxiliary space for the recursion call stack ($O(N)$ worst-case skewed tree, $O(\log N)$ balanced tree). Morris-style threaded traversal achieves $O(1)$ stack space if strict $O(1)$ call-stack space is required.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: root = [1, 2, 5, 3, 4, null, 6], init `nextRight = NULL`.
+
+- Reverse pre-order visits nodes in sequence: `6 -> 5 -> 4 -> 3 -> 2 -> 1`.
+- At `6`: `left = NULL`, `right = NULL`, `nextRight = 6`.
+- At `5`: `left = NULL`, `right = 6`, `nextRight = 5`.
+- At `4`: `left = NULL`, `right = 5`, `nextRight = 4`.
+- At `3`: `left = NULL`, `right = 4`, `nextRight = 3`.
+- At `2`: `left = NULL`, `right = 3`, `nextRight = 2`.
+- At `1`: `left = NULL`, `right = 2`, `nextRight = 1`.
+
+Final Flattened Chain: `1 -> 2 -> 3 -> 4 -> 5 -> 6` (all `left` pointers `NULL`).
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Reverse Pre-Order Pointer Rewiring)
+#include <cstddef>
+
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+public:
+    TreeNode* nextRight = NULL;
+
+    void flatten(TreeNode* root) {
+        if (root == NULL) {
+            return;
+        }
+        flatten(root->right);
+        flatten(root->left);
+        root->left = NULL;
+        root->right = nextRight;
+        nextRight = root;
+    }
+};
+
+
+# Equivalent Python Solution
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+class Solution:
+    def __init__(self):
+        self.next_right = None
+
+    def flatten(self, root: Optional[TreeNode]) -> None:
+        if not root:
+            return
+        self.flatten(root.right)
+        self.flatten(root.left)
+        root.left = None
+        root.right = self.next_right
+        self.next_right = root
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the number of nodes in the binary tree; each node is visited once and rewired in $O(1)$ time.
+
+- Space Complexity: O(H) Auxiliary Space
+  - Where `H` is the height of the binary tree, corresponding to the recursive call stack depth ($O(N)$ worst-case for a skewed tree, $O(\log N)$ for a balanced tree).
+===================================================================

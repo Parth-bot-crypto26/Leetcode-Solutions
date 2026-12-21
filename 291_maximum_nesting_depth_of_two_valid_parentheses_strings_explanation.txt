@@ -1,0 +1,101 @@
+===================================================================
+LEETCODE 1111: MAXIMUM NESTING DEPTH OF TWO VALID PARENTHESES STRINGS
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a valid parentheses string `seq`, partition its characters into two disjoint
+subsequences `A` and `B` that are both valid parentheses strings such that
+`max(depth(A), depth(B))` is minimized.
+Return `ans` of length `seq.length()`, where `ans[i] = 0` assigns `seq[i]` to `A`
+and `ans[i] = 1` assigns `seq[i]` to `B`.
+
+Constraints & Notes:
+- `1 <= seq.size() <= 10000`
+- `seq` is guaranteed to be a VPS.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Depth-Parity Alternating Assignment** is **100% optimal, remarkably clean, and idiomatic!**
+
+1. MINIMUM ACHIEVABLE DEPTH & PARITY SPLIT:
+   - If the maximum nesting depth of `seq` is `D`, any valid partition into two VPS subsequences must have `max(depth(A), depth(B)) >= ceil(D / 2)`.
+   - Incrementing `depth` on `'('` (before assigning `depth % 2`) and decrementing `depth` after assigning `depth % 2` on `')'` guarantees that every matching pair `(seq[i], seq[j])` shares the exact same parity (`depth % 2`), preserving VPS validity in both `A` and `B`.
+   - Odd nesting levels (`1, 3, 5, ...`) map to `1` (`B`) and even nesting levels (`2, 4, 6, ...`) map to `0` (`A`), balancing the depth across both subsequences to `ceil(D / 2)`.
+
+2. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is `seq.length()`, scanning each character once in constant time.
+   - Space Complexity: $O(N)$ auxiliary space for the output vector `ans` ($O(1)$ extra working variables).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: seq = "(()())", init `depth = 0`, `ans = [0, 0, 0, 0, 0, 0]`.
+
+- `i = 0` (`'('`): `depth = 1`, `ans[0] = 1 % 2 = 1`.
+- `i = 1` (`'('`): `depth = 2`, `ans[1] = 2 % 2 = 0`.
+- `i = 2` (`')'`): `ans[2] = 2 % 2 = 0`, `depth = 1`.
+- `i = 3` (`'('`): `depth = 2`, `ans[3] = 2 % 2 = 0`.
+- `i = 4` (`')'`): `ans[4] = 2 % 2 = 0`, `depth = 1`.
+- `i = 5` (`')'`): `ans[5] = 1 % 2 = 1`, `depth = 0`.
+
+Resulting subsequences: `A = "()()"` (depth 1), `B = "()"` (depth 1).
+Final Output: `[1, 0, 0, 0, 0, 1]` (valid alternative to `[0, 1, 1, 1, 1, 0]`).
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Depth-Parity Split)
+#include <vector>
+#include <string>
+
+class Solution {
+public:
+    std::vector<int> maxDepthAfterSplit(std::string seq) {
+        int n = static_cast<int>(seq.length());
+        std::vector<int> ans(n);
+        int depth = 0;
+
+        for (int i = 0; i < n; ++i) {
+            if (seq[i] == '(') {
+                depth++;
+                ans[i] = depth % 2;
+            } else {
+                ans[i] = depth % 2;
+                depth--;
+            }
+        }
+
+        return ans;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def maxDepthAfterSplit(self, seq: str) -> list[int]:
+        ans = [0] * len(seq)
+        depth = 0
+
+        for i, ch in enumerate(seq):
+            if ch == '(':
+                depth += 1
+                ans[i] = depth % 2
+            else:
+                ans[i] = depth % 2
+                depth -= 1
+
+        return ans
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `seq`; each character is visited once in $O(1)$ time.
+
+- Space Complexity: O(N) Auxiliary Space
+  - Output array `ans` of size `N` (plus $O(1)$ extra scalar state `depth`).
+===================================================================

@@ -1,0 +1,104 @@
+===================================================================
+LEETCODE 20: VALID PARENTHESES
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a string `s` containing only `'('`, `')'`, `'{'`, `'}'`, `'['`, and `']'`,
+determine if `s` is valid:
+- Open brackets must be closed by the same type of brackets.
+- Open brackets must be closed in the correct (LIFO) order.
+- Every closing bracket must have a corresponding opening bracket.
+
+Constraints & Notes:
+- `1 <= s.length <= 10^4`
+- `s` consists solely of `'()[]{}'`.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **LIFO Stack Matching** is **100% optimal, clean, and idiomatic!**
+
+1. LIFO ORDERING & EARLY REJECTION:
+   - Pushing every opening bracket (`'('`, `'{'`, `'['`) preserves the exact nesting order so the most recent unclosed bracket sits on top.
+   - On any closing bracket, checking `st.empty()` first catches unmatched closers immediately without undefined `st.top()` access.
+   - Matching pairs pop `st`; any mismatch returns `false` on the spot.
+
+2. FINAL BALANCE CHECK:
+   - Returning `st.empty()` at the end ensures no leftover opening brackets remain unclosed (e.g., `"("` or `"([]"`).
+
+3. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is `s.length()`; each character is pushed/popped at most once.
+   - Space Complexity: $O(N)$ auxiliary space in the worst case (e.g., all opening brackets `"((((("`).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = "([])"
+
+- `'('`: `st = ['(']`
+- `'['`: `st = ['(', '[']`
+- `']'`: top is `'['`, matches -> `st = ['(']`
+- `')'`: top is `'('`, matches -> `st = []`
+- End of string: `st.empty()` is `true` -> returns `true`.
+
+Final Output: `true`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal LIFO Stack)
+#include <stack>
+#include <string>
+
+class Solution {
+public:
+    bool isValid(std::string s) {
+        std::stack<char> st;
+        for (char c : s) {
+            if (c == '(' || c == '{' || c == '[') {
+                st.push(c);
+            } else {
+                if (st.empty()) return false;
+                char top = st.top();
+                if ((c == ')' && top == '(') ||
+                    (c == '}' && top == '{') ||
+                    (c == ']' && top == '[')) {
+                    st.pop();
+                } else {
+                    return false;
+                }
+            }
+        }
+        return st.empty();
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def isValid(self, s: str) -> bool:
+        stack = []
+        pairs = {')': '(', '}': '{', ']': '['}
+
+        for c in s:
+            if c in "({[":
+                stack.append(c)
+            else:
+                if not stack or stack[-1] != pairs[c]:
+                    return False
+                stack.pop()
+
+        return not stack
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `s`; each character is processed once in $O(1)$ amortized time.
+
+- Space Complexity: O(N) Auxiliary Space
+  - In the worst case (e.g., all opening brackets), the stack holds up to `N` elements.
+===================================================================

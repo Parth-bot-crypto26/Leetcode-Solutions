@@ -1,0 +1,107 @@
+===================================================================
+LEETCODE 22: GENERATE PARENTHESES
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given `n` pairs of parentheses, generate all combinations of well-formed
+(balanced) parentheses strings of length `2 * n`.
+
+Constraints & Notes:
+- `1 <= n <= 8`
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Constrained Backtracking (DFS with Open/Close Counts)** is **100% optimal in asymptotic complexity, clean, and easy to verify!**
+
+1. PRUNING INVARIANTS:
+   - Only branching on `open < max` prevents placing more than `n` opening brackets.
+   - Only branching on `close < open` guarantees every closing bracket matches a prior unmatched opening bracket, keeping every prefix valid.
+   - Base case `current.length() == max * 2` commits a complete, balanced combination to `result`.
+
+2. CRITIQUE & ALLOCATION NOTE:
+   - Passing `string current` by value and doing `current + "("` creates a fresh string copy on every branch. For `n <= 8` it is fast, though passing `string& current` with `push_back` / `pop_back` (backtracking in place) reduces heap churn and matches the library's memory-efficiency preference.
+
+3. EFFICIENCY:
+   - Time Complexity: $O\left(\frac{4^n}{\sqrt{n}}\right)$
+     - Equals the $n$-th Catalan number $C_n = \frac{1}{n+1}\binom{2n}{n}$ multiplied by $O(n)$ work to copy/build each valid string.
+   - Space Complexity: $O\left(\frac{4^n}{\sqrt{n}}\right)$ total space including the output vector `result`, with $O(n)$ auxiliary recursion/path depth (plus $O(n^2)$ temporary string copies if copying per frame as written).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: n = 2
+
+- Start: `current = ""`, `open = 0`, `close = 0`.
+- `open < 2` -> branch `"("` (`open = 1, close = 0`):
+  - `open < 2` -> branch `"(("` (`open = 2, close = 0`):
+    - `close < open` -> `"(()"` (`open = 2, close = 1`) -> `"(())"` (`open = 2, close = 2`, pushed).
+  - `close < open` -> branch `"()"` (`open = 1, close = 1`):
+    - `open < 2` -> `"()("` (`open = 2, close = 1`) -> `"()()"` (`open = 2, close = 2`, pushed).
+
+Final Output: `["(())", "()()"]`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Constrained Backtracking)
+#include <vector>
+#include <string>
+
+class Solution {
+public:
+    void backtrack(std::vector<std::string>& result, std::string current, int open, int close, int max) {
+        if (static_cast<int>(current.length()) == max * 2) {
+            result.push_back(current);
+            return;
+        }
+        if (open < max) {
+            backtrack(result, current + "(", open + 1, close, max);
+        }
+        if (close < open) {
+            backtrack(result, current + ")", open, close + 1, max);
+        }
+    }
+
+    std::vector<std::string> generateParenthesis(int n) {
+        std::vector<std::string> result;
+        backtrack(result, "", 0, 0, n);
+        return result;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def generateParenthesis(self, n: int) -> list[str]:
+        result = []
+        current = []
+
+        def backtrack(open_cnt: int, close_cnt: int) -> None:
+            if len(current) == 2 * n:
+                result.append("".join(current))
+                return
+            if open_cnt < n:
+                current.append("(")
+                backtrack(open_cnt + 1, close_cnt)
+                current.pop()
+            if close_cnt < open_cnt:
+                current.append(")")
+                backtrack(open_cnt, close_cnt + 1)
+                current.pop()
+
+        backtrack(0, 0)
+        return result
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(4^n / sqrt(n))
+  - Proportional to `C_n * n`, where `C_n` is the `n`-th Catalan number bounding the number of valid strings, and each output string takes `O(n)` to construct.
+
+- Space Complexity: O(4^n / sqrt(n)) Total Space (O(n) Recursion Depth)
+  - Output storage dominates at `O(C_n * n)`, while the call stack reaches depth at most `2 * n` (`O(n)` auxiliary depth).
+===================================================================

@@ -1,0 +1,107 @@
+===================================================================
+LEETCODE 32: LONGEST VALID PARENTHESES
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a string `s` containing only `'('` and `')'`, return the length of the
+longest valid (well-formed) contiguous parentheses substring.
+
+Constraints & Notes:
+- `0 <= s.length <= 3 * 10^4`
+- `s[i]` is `'('` or `')'`.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Index-Stack Boundary Tracking** is **100% optimal, clean, and idiomatic!**
+
+1. SENTINEL BASE & BOUNDARY INVARIANT:
+   - Pushing `-1` onto `st` initializes the left boundary immediately before index `0`, allowing length calculations like `i - st.top()` to work uniformly even for substrings starting at index `0`.
+   - Every `'('` pushes its index `i` as a potential opener.
+
+2. MATCHING & RESETTING ON `')'`:
+   - Popping the top index attempts to pair the current `')'` with the most recent unmatched `'('` (or the previous invalid boundary).
+   - If `st.empty()`, there was no matching `'('`, so `st.push(i)` installs the current unmatched `')'` as the new invalid boundary for future substrings.
+   - Otherwise, `st.top()` is the index just before the start of the current valid span, so `i - st.top()` gives its exact length and updates `maxLen`.
+
+3. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is `s.length()`; each index is pushed and popped at most once.
+   - Space Complexity: $O(N)$ auxiliary space in the worst case (e.g., all `'('` characters). Note: If strict $O(1)$ space is desired for the library, the two-pass left/right counter scan achieves it.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = ")()())", init `maxLen = 0`, `st = [-1]`.
+
+- `i = 0` (`')'`): pop `-1` -> empty -> push `0`. `st = [0]`.
+- `i = 1` (`'('`): push `1`. `st = [0, 1]`.
+- `i = 2` (`')'`): pop `1` -> non-empty -> `maxLen = max(0, 2 - 0) = 2`. `st = [0]`.
+- `i = 3` (`'('`): push `3`. `st = [0, 3]`.
+- `i = 4` (`')'`): pop `3` -> non-empty -> `maxLen = max(2, 4 - 0) = 4`. `st = [0]`.
+- `i = 5` (`')'`): pop `0` -> empty -> push `5`. `st = [5]`.
+
+Final Output: `4`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Index Stack)
+#include <stack>
+#include <string>
+#include <algorithm>
+
+class Solution {
+public:
+    int longestValidParentheses(std::string s) {
+        int maxLen = 0;
+        std::stack<int> st;
+        st.push(-1);
+
+        for (int i = 0; i < static_cast<int>(s.length()); i++) {
+            if (s[i] == '(') {
+                st.push(i);
+            } else {
+                st.pop();
+                if (st.empty()) {
+                    st.push(i);
+                } else {
+                    maxLen = std::max(maxLen, i - st.top());
+                }
+            }
+        }
+
+        return maxLen;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def longestValidParentheses(self, s: str) -> int:
+        max_len = 0
+        stack = [-1]
+
+        for i, ch in enumerate(s):
+            if ch == '(':
+                stack.append(i)
+            else:
+                stack.pop()
+                if not stack:
+                    stack.append(i)
+                else:
+                    max_len = max(max_len, i - stack[-1])
+
+        return max_len
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `s`; each index is pushed and popped at most once in $O(1)$ amortized time.
+
+- Space Complexity: O(N) Auxiliary Space
+  - In the worst case (e.g., all `'('` characters), the stack stores up to `N + 1` indices.
+===================================================================

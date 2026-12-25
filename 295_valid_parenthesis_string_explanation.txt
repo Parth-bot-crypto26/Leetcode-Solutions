@@ -1,0 +1,119 @@
+===================================================================
+LEETCODE 678: VALID PARENTHESIS STRING
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a string `s` containing only `'('`, `')'`, and `'*'`, return `true` if `s`
+is valid under the standard parentheses rules, where `'*'` can act as `'('`,
+`')'`, or an empty string `""`.
+
+Constraints & Notes:
+- `1 <= s.length <= 100`
+- `s[i]` is `'('`, `')'`, or `'*'`.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Greedy Range-Bound Tracking (`[minOpen, maxOpen]`)**
+is **100% optimal, clean, and idiomatic!**
+
+1. INTERVAL OF POSSIBLE OPEN COUNTS:
+   - Because `'*'` introduces ambiguity, a single balance counter isn't enough.
+     Instead, `[minOpen, maxOpen]` maintains the exact range of achievable
+     unmatched `'('` counts after reading the current prefix.
+   - `'('`: shifts the entire interval up by `+1` (`minOpen++`, `maxOpen++`).
+   - `')'`: shifts the entire interval down by `-1` (`minOpen--`, `maxOpen--`).
+   - `'*'`: expands the interval in both directions (`minOpen--` as `')'`,
+     `maxOpen++` as `'('`; `""` already sits inside the range).
+
+2. PRUNING & CLAMPING INVARIANTS:
+   - `if (maxOpen < 0) return false;`: Even under the most optimistic interpretation
+     (treating every `'*'` as `'('`), there are still more `')'` than `'('`, so
+     no valid completion exists.
+   - `if (minOpen < 0) minOpen = 0;`: A prefix cannot have a negative net open
+     count; clamping `minOpen` to `0` reflects choosing `""` (or `')'` only after
+     an opener) for excess `'*'` characters.
+
+3. FINAL BALANCE CHECK:
+   - At the end, `0` must lie inside `[minOpen, maxOpen]`. Since `minOpen` is
+     non-negative after clamping, checking `minOpen == 0` is both necessary and
+     sufficient.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = "(*))", init `minOpen = 0, maxOpen = 0`.
+
+- `'('`: `minOpen = 1`, `maxOpen = 1`.
+- `'*'`: `minOpen = 0`, `maxOpen = 2`.
+- `')'`: `minOpen = -1 -> clamped to 0`, `maxOpen = 1`.
+- `')'`: `minOpen = -1 -> clamped to 0`, `maxOpen = 0`.
+- End: `minOpen == 0` -> returns `true`.
+
+Final Output: `true`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal O(1)-Space Interval Greedy)
+#include <string>
+
+class Solution {
+public:
+    bool checkValidString(std::string s) {
+        int minOpen = 0, maxOpen = 0;
+        for (char c : s) {
+            if (c == '(') {
+                minOpen++;
+                maxOpen++;
+            } else if (c == ')') {
+                minOpen--;
+                maxOpen--;
+            } else {
+                minOpen--;
+                maxOpen++;
+            }
+            if (maxOpen < 0) return false;
+            if (minOpen < 0) minOpen = 0;
+        }
+        return minOpen == 0;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def checkValidString(self, s: str) -> bool:
+        min_open = 0
+        max_open = 0
+
+        for c in s:
+            if c == '(':
+                min_open += 1
+                max_open += 1
+            elif c == ')':
+                min_open -= 1
+                max_open -= 1
+            else:
+                min_open -= 1
+                max_open += 1
+
+            if max_open < 0:
+                return False
+            if min_open < 0:
+                min_open = 0
+
+        return min_open == 0
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `s`; each character is processed once in O(1) time.
+
+- Space Complexity: O(1) Auxiliary Space
+  - Only two integer bounds (`minOpen` and `maxOpen`) are maintained.
+===================================================================

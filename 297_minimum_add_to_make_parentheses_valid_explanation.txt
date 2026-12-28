@@ -1,0 +1,102 @@
+===================================================================
+LEETCODE 921: MINIMUM ADD TO MAKE PARENTHESES VALID
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a parentheses string `s`, return the minimum number of single-character
+insertions needed at any positions to make `s` a valid parentheses string.
+
+Constraints & Notes:
+- `1 <= s.length <= 1000`
+- `s[i]` is `'('` or `')'`.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Greedy Unmatched-Balance Counting** is
+**100% optimal, clean, and idiomatic!**
+
+1. TRACKING DEFICITS AND SURPLUSES IN ONE PASS:
+   - `openCount` tracks unmatched `'('` characters currently awaiting a matching `')'`.
+   - `additions` counts unmatched `')'` characters encountered when `openCount == 0`,
+     each of which requires inserting a leading `'('`.
+
+2. FINAL INSERTION COUNT:
+   - On `'('`, increment `openCount`.
+   - On `')'`, match against an open bracket if `openCount > 0` (`openCount--`);
+     otherwise increment `additions`.
+   - At the end, `additions + openCount` gives the exact minimum moves: one `'('`
+     per surplus `')'` and one `')'` per leftover `'('`.
+
+3. EFFICIENCY:
+   - Time Complexity: O(N) where `N` is `s.length()`; each character is
+     processed once in O(1) time.
+   - Space Complexity: O(1) auxiliary space, using only two scalar counters.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = "()))", init `openCount = 0, additions = 0`.
+
+- `'('`: `openCount = 1`.
+- `')'`: `openCount > 0` -> `openCount = 0`.
+- `')'`: `openCount == 0` -> `additions = 1`.
+- `')'`: `openCount == 0` -> `additions = 2`.
+- End: `additions + openCount = 2 + 0 = 2`.
+
+Final Output: `2`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal O(1)-Space Balance Counter)
+#include <string>
+
+class Solution {
+public:
+    int minAddToMakeValid(std::string s) {
+        int openCount = 0;
+        int additions = 0;
+        for (char c : s) {
+            if (c == '(') {
+                openCount++;
+            } else {
+                if (openCount > 0) {
+                    openCount--;
+                } else {
+                    additions++;
+                }
+            }
+        }
+        return additions + openCount;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def minAddToMakeValid(self, s: str) -> int:
+        open_count = 0
+        additions = 0
+        for c in s:
+            if c == '(':
+                open_count += 1
+            else:
+                if open_count > 0:
+                    open_count -= 1
+                else:
+                    additions += 1
+        return additions + open_count
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `s`; each character is visited once in O(1) time.
+
+- Space Complexity: O(1) Auxiliary Space
+  - Only two integer variables (`openCount` and `additions`) are maintained.
+===================================================================

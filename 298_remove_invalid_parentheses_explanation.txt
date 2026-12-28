@@ -1,0 +1,180 @@
+===================================================================
+LEETCODE 301: REMOVE INVALID PARENTHESES
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a string `s` containing lowercase English letters and parentheses `'('`
+and `')'`, remove the minimum number of invalid parentheses to make `s` valid.
+Return all unique valid strings in any order.
+
+Constraints & Notes:
+- `1 <= s.length <= 25`
+- At most 20 parentheses in `s`.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Minimum-Removal Counting + Backtracking DFS
+with In-Place Path Mutation & Deduplication** is **clean, idiomatic, and well-pruned!**
+
+1. EXACT REMOVAL BUDGET (`left`, `right`):
+   - A single pass computes `left` (surplus `'('` that must be removed) and
+     `right` (surplus `')'` that must be removed), matching the minimum-removal
+     invariant from 921.
+   - Only allowing removals when `left > 0` or `right > 0` guarantees every
+     recorded solution uses the exact minimum number of deletions.
+
+2. BACKTRACKING & VALIDITY GUARDS:
+   - `open` tracks currently unmatched `'('` inside `path`.
+   - For `'('`: optionally skip if `left > 0`, or keep and increment `open`.
+   - For `')'`: optionally skip if `right > 0`, or keep only when `open > 0`
+     (decrementing `open`).
+   - Letters are always kept. At `idx == s.size()`, `left == 0 && right == 0 && open == 0`
+     confirms a valid minimal string, and `seen` deduplicates identical outputs
+     produced by removing different equivalent brackets (e.g., `"()"` in `"()()"`).
+
+3. CRITIQUE & PRUNING NOTE:
+   - Using `path.push_back` / `path.pop_back` avoids per-branch string copies,
+     which matches your memory-efficiency goal.
+   - For even tighter pruning on large inputs, you can bail out early when
+     `s.size() - idx < left + right` (not enough characters left to satisfy
+     remaining removals) or skip consecutive duplicate removals inside a level.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = "()())()" -> pre-pass gives `left = 0, right = 1`.
+
+- Index 0 `'('`: keep (`open = 1, path = "("`).
+- Index 1 `')'`: keep (`open = 0, path = "()"`).
+- Index 2 `'('`: keep (`open = 1, path = "()("`).
+- Index 3 `')'`:
+  - Branch A (remove, `right = 0`): `path = "()("`, `open = 1`.
+  - Branch B (keep, `open = 0`): `path = "()()"`, `open = 0`.
+- Index 4 `')'`:
+  - Branch A continues with `right = 0` -> cannot remove; `open = 1` -> keeps `')'` -> `"()()"` -> index 5 `'('` -> index 6 `')'` -> `"(())()"`.
+  - Branch B has `right = 0, open = 0` -> cannot remove or keep -> pruned.
+
+Final Output: `["(())()", "()()()"]` (order may vary).
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Removal-Budget Backtracking + Deduplication)
+#include <string>
+#include <vector>
+#include <unordered_set>
+
+class Solution {
+public:
+    std::vector<std::string> removeInvalidParentheses(std::string s) {
+        int left = 0, right = 0;
+        for (char c : s) {
+            if (c == '(') {
+                left++;
+            } else if (c == ')') {
+                if (left > 0) left--;
+                else right++;
+            }
+        }
+        std::unordered_set<std::string> seen;
+        std::string path;
+        path.reserve(s.size());
+        dfs(s, 0, left, right, 0, path, seen);
+        return std::vector<std::string>(seen.begin(), seen.end());
+    }
+
+private:
+    void dfs(const std::string& s, int idx, int left, int right, int open,
+             std::string& path, std::unordered_set<std::string>& seen) {
+        if (idx == static_cast<int>(s.size())) {
+            if (left == 0 && right == 0 && open == 0) {
+                seen.insert(path);
+            }
+            return;
+        }
+        char c = s[idx];
+        if (c == '(') {
+            if (left > 0) {
+                dfs(s, idx + 1, left - 1, right, open, path, seen);
+            }
+            path.push_back(c);
+            dfs(s, idx + 1, left, right, open + 1, path, seen);
+            path.pop_back();
+        } else if (c == ')') {
+            if (right > 0) {
+                dfs(s, idx + 1, left, right - 1, open, path, seen);
+            }
+            if (open > 0) {
+                path.push_back(c);
+                dfs(s, idx + 1, left, right, open - 1, path, seen);
+                path.pop_back();
+            }
+        } else {
+            path.push_back(c);
+            dfs(s, idx + 1, left, right, open, path, seen);
+            path.pop_back();
+        }
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def removeInvalidParentheses(self, s: str) -> list[str]:
+        left = right = 0
+        for c in s:
+            if c == '(':
+                left += 1
+            elif c == ')':
+                if left > 0:
+                    left -= 1
+                else:
+                    right += 1
+
+        seen = set()
+        path = []
+
+        def dfs(idx: int, rem_l: int, rem_r: int, open_cnt: int) -> None:
+            if idx == len(s):
+                if rem_l == 0 and rem_r == 0 and open_cnt == 0:
+                    seen.add("".join(path))
+                return
+
+            c = s[idx]
+            if c == '(':
+                if rem_l > 0:
+                    dfs(idx + 1, rem_l - 1, rem_r, open_cnt)
+                path.append(c)
+                dfs(idx + 1, rem_l, rem_r, open_cnt + 1)
+                path.pop()
+            elif c == ')':
+                if rem_r > 0:
+                    dfs(idx + 1, rem_l, rem_r - 1, open_cnt)
+                if open_cnt > 0:
+                    path.append(c)
+                    dfs(idx + 1, rem_l, rem_r, open_cnt - 1)
+                    path.pop()
+            else:
+                path.append(c)
+                dfs(idx + 1, rem_l, rem_r, open_cnt)
+                path.pop()
+
+        dfs(0, left, right, 0)
+        return list(seen)
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(2^N) worst-case (bounded by O(N * C_k) in practice)
+  - Where `N` is `s.length()`. In the worst case (e.g., all parentheses with
+    no valid pruning), each bracket has binary keep/remove choices, and copying
+    valid strings into `seen` costs O(N) per candidate.
+
+- Space Complexity: O(N * U + N) Auxiliary Space
+  - Where `U` is the number of unique valid outputs stored in `seen` (plus O(N)
+    for `path` and the recursion call stack).
+===================================================================

@@ -1,0 +1,103 @@
+===================================================================
+LEETCODE 856: SCORE OF PARENTHESES
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a balanced parentheses string `s`, compute its score under the rules:
+- `"()"` scores `1`.
+- `AB` scores `A + B` for balanced strings `A` and `B`.
+- `(A)` scores `2 * A` for a balanced string `A`.
+
+Constraints & Notes:
+- `2 <= s.length <= 50`
+- `s` consists solely of `'('` and `')'`, and is balanced.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Bitwise Depth Contribution (Core-Pair Scoring)**
+is **100% optimal, remarkably concise, and idiomatic!**
+
+1. DISTRIBUTIVITY & CORE `"()"` PAIRS:
+   - By distributivity, `2 * (A + B) = 2 * A + 2 * B`, so every innermost
+     `"()"` pair at nesting depth `d` (meaning `d - 1` enclosing pairs outside it)
+     contributes `2^(d - 1)` to the total score.
+   - Encountering `'('` increments `depth`; encountering `')'` decrements `depth`
+     to the enclosing depth `d - 1`.
+
+2. ADJACENT PAIR DETECTION:
+   - When `s[i] == ')'`, checking `s[i - 1] == '('` identifies a core `"()"`
+     pair (safe since `s` is balanced and starts with `'('`, so `i >= 1`).
+   - Adding `1 << depth` accumulates `2^depth` directly without an explicit
+     recursion tree or stack.
+
+3. EFFICIENCY:
+   - Time Complexity: $O(N)$ where `N` is `s.length()`; each character is
+     visited once in $O(1)$ time.
+   - Space Complexity: $O(1)$ auxiliary space, using only `score` and `depth`.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = "(()())", init `score = 0, depth = 0`.
+
+- `i = 0` (`'('`): `depth = 1`.
+- `i = 1` (`'('`): `depth = 2`.
+- `i = 2` (`')'`): `depth = 1`; `s[1] == '('` -> `score += (1 << 1) = 2`.
+- `i = 3` (`'('`): `depth = 2`.
+- `i = 4` (`')'`): `depth = 1`; `s[3] == '('` -> `score += (1 << 1) = 2` (`score = 4`).
+- `i = 5` (`')'`): `depth = 0`; `s[4] != '('`.
+
+Final Output: `4`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal O(1)-Space Bitwise Depth Scoring)
+#include <string>
+
+class Solution {
+public:
+    int scoreOfParentheses(std::string s) {
+        int score = 0, depth = 0;
+        for (int i = 0; i < static_cast<int>(s.length()); i++) {
+            if (s[i] == '(') {
+                depth++;
+            } else {
+                depth--;
+                if (s[i - 1] == '(') {
+                    score += 1 << depth;
+                }
+            }
+        }
+        return score;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def scoreOfParentheses(self, s: str) -> int:
+        score = 0
+        depth = 0
+        for i, ch in enumerate(s):
+            if ch == '(':
+                depth += 1
+            else:
+                depth -= 1
+                if s[i - 1] == '(':
+                    score += 1 << depth
+        return score
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `s`; each character is processed once in O(1) time.
+
+- Space Complexity: O(1) Auxiliary Space
+  - Only two scalar integer variables (`score` and `depth`) are maintained.
+===================================================================

@@ -1,0 +1,116 @@
+===================================================================
+LEETCODE 1021: REMOVE OUTERMOST PARENTHESES
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given a valid parentheses string `s`, decompose it into primitive valid
+parentheses strings (`s = P_1 + P_2 + ... + P_k`), and return `s` after
+removing the outermost `'('` and `')'` of every primitive component.
+
+Constraints & Notes:
+- `1 <= s.length <= 10^5`
+- `s[i]` is `'('` or `')'`.
+- `s` is guaranteed to be a valid parentheses string.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Single-Pass Balance Boundary Filtering**
+is **100% optimal, clean, and idiomatic!**
+
+1. OUTERMOST BOUNDARY DETECTION:
+   - A primitive component starts when `balance` transitions from `0` to `1`
+     (its opening `'('`) and ends when `balance` returns from `1` to `0`
+     (its closing `')'`).
+   - On `'('`: appending only when `balance > 0` skips the primitive opener,
+     then `balance++` advances the nesting level.
+   - On `')'`: decrementing `balance` first and appending only when `balance > 0`
+     skips the primitive closer.
+
+2. EFFICIENCY & MICRO-OPTIMIZATION NOTE:
+   - Time Complexity: O(N) where `N` is `s.length()`; each character is
+     visited once in O(1) time.
+   - Space Complexity: O(N) output/auxiliary space for `result` (O(1) extra
+     scalar state `balance`). Calling `result.reserve(s.size())` avoids repeated
+     reallocations on inputs up to `10^5`.
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: s = "(()())(())", init `result = "", balance = 0`.
+
+- `'('`: `balance == 0` -> skip; `balance = 1`.
+- `'('`: `balance > 0` -> `result = "("`; `balance = 2`.
+- `')'`: `balance = 1 > 0` -> `result = "()"`.
+- `'('`: `balance > 0` -> `result = "()("`; `balance = 2`.
+- `')'`: `balance = 1 > 0` -> `result = "()()"`.
+- `')'`: `balance = 0` -> skip.
+- `'('`: `balance == 0` -> skip; `balance = 1`.
+- `'('`: `balance > 0` -> `result = "()()("`; `balance = 2`.
+- `')'`: `balance = 1 > 0` -> `result = "()()()"`.
+- `')'`: `balance = 0` -> skip.
+
+Final Output: `"()()()"`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal O(1)-State Balance Filtering)
+#include <string>
+
+class Solution {
+public:
+    std::string removeOuterParentheses(std::string s) {
+        std::string result;
+        result.reserve(s.size());
+        int balance = 0;
+
+        for (char c : s) {
+            if (c == '(') {
+                if (balance > 0) {
+                    result += c;
+                }
+                balance++;
+            } else {
+                balance--;
+                if (balance > 0) {
+                    result += c;
+                }
+            }
+        }
+
+        return result;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def removeOuterParentheses(self, s: str) -> str:
+        result = []
+        balance = 0
+
+        for c in s:
+            if c == '(':
+                if balance > 0:
+                    result.append(c)
+                balance += 1
+            else:
+                balance -= 1
+                if balance > 0:
+                    result.append(c)
+
+        return "".join(result)
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N)
+  - Where `N` is the length of `s`; each character is processed once in O(1) time.
+
+- Space Complexity: O(N) Auxiliary Space
+  - Output string `result` holds at most `N` characters (plus O(1) extra space for `balance`).
+===================================================================

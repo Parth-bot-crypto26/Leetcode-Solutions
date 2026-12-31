@@ -1,0 +1,145 @@
+===================================================================
+LEETCODE 2333: MINIMUM SUM OF SQUARED DIFFERENCE
+===================================================================
+
+[PROBLEM DESCRIPTION]
+Given two integer arrays `nums1` and `nums2` of length `n` and non-negative
+integers `k1` and `k2`, you may modify elements of `nums1` by +/-1 at most `k1`
+times and elements of `nums2` by +/-1 at most `k2` times. Return the minimum
+possible value of sum((nums1[i] - nums2[i])^2).
+
+Constraints & Notes:
+- `1 <= n <= 10^5`
+- `0 <= nums1[i], nums2[i] <= 10^5`
+- `0 <= k1, k2 <= 10^9`
+- Elements may become negative.
+
+-------------------------------------------------------------------
+[METHODOLOGY & CRITIQUE OF YOUR APPROACH]
+-------------------------------------------------------------------
+
+Your C++ implementation using **Bucket / Frequency-Count Greedy Reduction**
+is **100% optimal in time complexity, clean, and idiomatic!**
+
+1. POOLING OPERATIONS & FAST ZERO-CHECK:
+   - Modifying either `nums1[i]` or `nums2[i]` by +/-1 changes `|nums1[i] - nums2[i]|`
+     by 1, so only the combined budget `k = (long long)k1 + k2` matters.
+   - Computing `total_diff` and returning `0` immediately when `total_diff <= k`
+     handles large `k1, k2` (up to `2 * 10^9`) in O(N) without simulating every step.
+
+2. BUCKET DECREMENTATION (GREEDY CONVEXITY):
+   - Because `x^2` is strictly convex, reducing the largest existing differences
+     first yields the steepest drop in sum of squares.
+   - `count[v]` stores how many indices currently have difference `v`.
+   - Stepping `v` down from `max_val` to `1` moves `take = min(k, count[v])`
+     items from `v` to `v - 1` in O(1) per bucket instead of O(k) heap pops.
+
+3. EFFICIENCY:
+   - Time Complexity: O(N + M) where `N` is `nums1.size()` and `M` is
+     `max_val` (bounded by `10^5`).
+   - Space Complexity: O(N + M) auxiliary space for `diffs` and `count`
+     (note: `diffs` isn't even strictly needed since `count` can be populated
+     directly during the first loop, trimming one vector allocation).
+
+-------------------------------------------------------------------
+[DRY RUN EXAMPLE]
+-------------------------------------------------------------------
+Input: nums1 = [1, 4, 10, 12], nums2 = [5, 8, 6, 9], k1 = 1, k2 = 1 -> k = 2.
+
+- Initial diffs: `[4, 4, 4, 3]`, `total_diff = 15 > 2`, `max_val = 4`.
+- `count`: `count[3] = 1, count[4] = 3`.
+- `v = 4`: `take = min(2, 3) = 2` -> `count[4] = 1, count[3] = 3, k = 0` -> break.
+- Final sum: `1 * 4^2 + 3 * 3^2 = 16 + 27 = 43`.
+
+Final Output: `43`
+
+-------------------------------------------------------------------
+[C++ & PYTHON IMPLEMENTATIONS]
+-------------------------------------------------------------------
+
+// C++ Solution (Your Code - Optimal Bucket Greedy)
+#include <vector>
+#include <cmath>
+#include <algorithm>
+
+class Solution {
+public:
+    long long minSumSquareDiff(std::vector<int>& nums1, std::vector<int>& nums2, int k1, int k2) {
+        int n = static_cast<int>(nums1.size());
+        long long k = static_cast<long long>(k1) + k2;
+        int max_val = 0;
+        std::vector<long long> diffs(n);
+        long long total_diff = 0;
+
+        for (int i = 0; i < n; ++i) {
+            diffs[i] = std::llabs(static_cast<long long>(nums1[i]) - nums2[i]);
+            total_diff += diffs[i];
+            max_val = std::max(max_val, static_cast<int>(diffs[i]));
+        }
+
+        if (total_diff <= k) {
+            return 0;
+        }
+
+        std::vector<long long> count(max_val + 1, 0);
+        for (int i = 0; i < n; ++i) {
+            count[diffs[i]]++;
+        }
+
+        for (int v = max_val; v > 0; --v) {
+            if (count[v] == 0) continue;
+            long long take = std::min(k, count[v]);
+            count[v] -= take;
+            count[v - 1] += take;
+            k -= take;
+            if (k == 0) break;
+        }
+
+        long long ans = 0;
+        for (int v = 0; v <= max_val; ++v) {
+            if (count[v] > 0) {
+                ans += count[v] * static_cast<long long>(v) * v;
+            }
+        }
+        return ans;
+    }
+};
+
+
+# Equivalent Python Solution
+class Solution:
+    def minSumSquareDiff(self, nums1: list[int], nums2: list[int], k1: int, k2: int) -> int:
+        k = k1 + k2
+        diffs = [abs(a - b) for a, b in zip(nums1, nums2)]
+        if sum(diffs) <= k:
+            return 0
+
+        max_val = max(diffs)
+        count = [0] * (max_val + 1)
+        for d in diffs:
+            count[d] += 1
+
+        for v in range(max_val, 0, -1):
+            if count[v] == 0:
+                continue
+            take = k if k < count[v] else count[v]
+            count[v] -= take
+            count[v - 1] += take
+            k -= take
+            if k == 0:
+                break
+
+        return sum(c * v * v for v, c in enumerate(count) if c)
+
+-------------------------------------------------------------------
+[COMPLEXITY ANALYSIS]
+-------------------------------------------------------------------
+
+- Time Complexity: O(N + M)
+  - Where `N` is the array length and `M` is `max(|nums1[i] - nums2[i]|)`
+    (at most `10^5`). Each pass over `diffs` and `count` is linear.
+
+- Space Complexity: O(N + M) Auxiliary Space
+  - `diffs` uses O(N) and `count` uses O(M + 1) (`O(M)` if `diffs` is
+    omitted in favor of a two-pass bucket fill).
+===================================================================
